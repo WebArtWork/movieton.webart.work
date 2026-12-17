@@ -1,0 +1,87 @@
+<footer
+	[class]="isHome() ? 'border-t border-[var(--c-border)] bg-[var(--c-bg-secondary)]' : ''"
+>
+	<!-- The rounded menu stays pinned to the bottom of the screen; the footer below gets room for it. -->
+	<div class="pointer-events-none fixed inset-x-0 bottom-3 z-40 px-3 sm:bottom-4">
+		<nav class="pointer-events-auto" aria-label="Pages">
+			<ul
+				class="mx-auto grid w-full max-w-md grid-cols-3 gap-1 rounded-[2rem] border border-[var(--c-border)] bg-[var(--c-bg-primary)]/90 p-1.5 shadow-[var(--shadow-md)] backdrop-blur"
+			>
+				@for (page of pages; track page.path) {
+					<li>
+						<a
+							class="theme-interactive theme-focus flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[1.5rem] px-1 text-center text-[0.7rem] font-medium leading-tight text-[var(--c-text)] hover:bg-[var(--c-bg-tertiary)] hover:text-[var(--c-text-strong)] sm:flex-row sm:gap-2 sm:text-sm"
+							[routerLink]="page.path"
+							routerLinkActive="bg-[var(--c-primary)] !text-[var(--c-on-primary)] hover:!bg-[var(--c-primary)]"
+							[routerLinkActiveOptions]="{ exact: true }"
+							ariaCurrentWhenActive="page"
+						>
+							<span class="material-symbols-outlined text-[22px]" aria-hidden="true">{{
+								page.icon
+							}}</span>
+							<span [translate]="page.label">{{ page.label }}</span>
+						</a>
+					</li>
+				}
+			</ul>
+		</nav>
+	</div>
+
+	@if (!isHome()) {
+		<!-- Room for the pinned menu; the full footer is shown on the landing page only. -->
+		<div class="h-28" aria-hidden="true"></div>
+	} @else {
+	<div
+		class="mx-auto flex max-w-[var(--container)] flex-col items-center gap-4 px-4 py-10 text-center sm:px-6"
+	>
+		<a class="theme-focus inline-flex min-h-11 items-center gap-3 rounded-md" routerLink="/">
+			<img
+				class="size-10"
+				src="logo.png"
+				alt=""
+				width="40"
+				height="40"
+				loading="lazy"
+				decoding="async"
+			/>
+			<span class="text-lg font-semibold text-[var(--c-text-strong)]">{{ company.name }}</span>
+		</a>
+		<p class="max-w-md text-sm leading-7 text-[var(--c-text)]">
+			{{ companyDescription() }}
+		</p>
+		<nav class="flex flex-wrap justify-center gap-x-2" aria-label="Account">
+			<a
+				class="theme-focus inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-[var(--c-text-strong)] underline-offset-4 hover:underline"
+				routerLink="/sign-in"
+				translate
+			>
+				Sign in
+			</a>
+			<a
+				class="theme-focus inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-[var(--c-text-strong)] underline-offset-4 hover:underline"
+				routerLink="/sign-up"
+				translate
+			>
+				Create account
+			</a>
+		</nav>
+	</div>
+
+	<div class="border-t border-[var(--c-border)]">
+		<div
+			class="mx-auto flex max-w-[var(--container)] flex-col items-center gap-1 px-4 pb-28 pt-4 text-center text-sm text-[var(--c-text-muted)] sm:px-6"
+		>
+			<p>
+				&copy; {{ currentYear }} {{ company.name }}.
+				<span translate>All rights reserved.</span>
+			</p>
+			<p class="max-w-xl text-xs">
+				<a class="theme-focus underline underline-offset-4" href="https://www.themoviedb.org/" rel="noopener" target="_blank">TMDB</a>
+				<span translate>
+					provides movie posters and details. This product uses the TMDB API but is not endorsed or certified by TMDB.
+				</span>
+			</p>
+		</div>
+	</div>
+	}
+</footer>

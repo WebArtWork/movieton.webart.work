@@ -1,0 +1,220 @@
+<section class="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
+	<h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-4xl" translate>
+		What do you remember?
+	</h1>
+
+	<div class="flex flex-wrap gap-2" role="group" aria-label="Search mode">
+		<button
+			class="theme-interactive theme-focus inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
+			[class]="mode() === 'voice' ? 'border-[var(--c-primary)] bg-[var(--c-accent-soft)]' : 'border-[var(--c-border)] bg-[var(--c-bg-primary)]'"
+			[attr.aria-pressed]="mode() === 'voice'"
+			(click)="setMode('voice')"
+			type="button"
+		>
+			<span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+			<span translate>Voice</span>
+		</button>
+		<button
+			class="theme-interactive theme-focus inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
+			[class]="mode() === 'text' ? 'border-[var(--c-primary)] bg-[var(--c-accent-soft)]' : 'border-[var(--c-border)] bg-[var(--c-bg-primary)]'"
+			[attr.aria-pressed]="mode() === 'text'"
+			(click)="setMode('text')"
+			type="button"
+		>
+			<span class="material-symbols-outlined text-[20px]" aria-hidden="true">keyboard</span>
+			<span translate>Text</span>
+		</button>
+		<button
+			class="inline-flex min-h-11 cursor-not-allowed items-center gap-2 rounded-full border border-dashed border-[var(--c-border)] px-4 text-sm font-medium text-[var(--c-text-muted)]"
+			disabled
+			type="button"
+		>
+			<span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+			<span translate>Video</span>
+			<span class="text-xs" translate>Soon</span>
+		</button>
+	</div>
+
+	@if (mode() === 'voice') {
+		<div
+			class="grid justify-items-center gap-5 rounded-[calc(var(--radius-card)*2)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-6 py-8 shadow-[var(--shadow-md)]"
+		>
+			@if (voiceSupported()) {
+				<button
+					class="theme-interactive theme-focus inline-flex size-24 items-center justify-center rounded-full bg-[var(--c-primary)] text-[var(--c-on-primary)] shadow-[var(--shadow-md)] hover:bg-[var(--c-primary-hover)]"
+					[class.animate-pulse]="listening()"
+					[attr.aria-pressed]="listening()"
+					aria-label="Start listening"
+					(click)="toggleListening()"
+					type="button"
+				>
+					<span class="material-symbols-outlined text-[44px]" aria-hidden="true">mic</span>
+				</button>
+				<div class="flex h-10 items-center gap-1.5" aria-hidden="true">
+					@for (bar of bars; track $index) {
+						<span
+							class="w-1.5 rounded-full bg-[var(--c-accent)] transition-opacity"
+							[class.opacity-30]="!listening()"
+							[style.height.px]="bar * 4"
+						></span>
+					}
+				</div>
+				<p class="max-w-xs text-center text-sm leading-7 text-[var(--c-text)]" aria-live="polite">
+					@if (listening()) {
+						<span translate>Listening, tap to stop</span>
+					} @else {
+						<span translate>Tap and say the line you remember</span>
+					}
+				</p>
+			} @else {
+				<p class="max-w-xs text-center text-sm leading-7 text-[var(--c-text)]" translate>
+					Voice input does not work in this browser. Type the line instead.
+				</p>
+			}
+		</div>
+	}
+
+	<form class="grid gap-3" (submit)="$event.preventDefault(); find()">
+		<label class="sr-only" for="movie-text" translate>Type a line from the movie</label>
+		<textarea
+			id="movie-text"
+			class="theme-focus min-h-28 w-full resize-y rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-5 py-4 text-base text-[var(--c-text-strong)] placeholder:text-[var(--c-text-muted)]"
+			[formField]="searchForm.text"
+			placeholder="There is no spoon"
+			rows="3"
+		></textarea>
+		<p class="text-xs leading-6 text-[var(--c-text-muted)]" translate>
+			One line searches by quote. Put each line on its own row to compare several lines.
+		</p>
+		<button
+			class="theme-interactive theme-focus inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--c-primary)] px-6 text-sm font-semibold text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)] disabled:opacity-50"
+			[disabled]="!canSearch()"
+			type="submit"
+		>
+			<span class="material-symbols-outlined text-[20px]" aria-hidden="true">graphic_eq</span>
+			<span translate>Find movie</span>
+		</button>
+	</form>
+
+	<div aria-live="polite">
+		@switch (status()) {
+			@case ('loading') {
+				<p class="text-sm text-[var(--c-text)]" translate>Searching</p>
+			}
+			@case ('no-key') {
+				<p class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-4 text-sm text-[var(--c-text)]" translate>
+					Search is not connected yet.
+				</p>
+			}
+			@case ('bad-key') {
+				<p class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-4 text-sm text-[var(--c-text)]" translate>
+					The search service refused the request. Try again later.
+				</p>
+			}
+			@case ('limit') {
+				<p class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-4 text-sm text-[var(--c-text)]" translate>
+					The search limit is reached for now. Try again later.
+				</p>
+			}
+			@case ('common') {
+				<p class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-4 text-sm text-[var(--c-text)]" translate>
+					That line is too common to search. Add more of it, or use rarer words.
+				</p>
+			}
+			@case ('network') {
+				<p class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-4 text-sm text-[var(--c-text)]" translate>
+					Could not reach the search. Check your connection and try again.
+				</p>
+			}
+			@case ('done') {
+				@if (results().length === 0) {
+					<p class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-4 text-sm text-[var(--c-text)]" translate>
+						No movie found for this text. Try other words or add more lines.
+					</p>
+				} @else {
+					<ol class="grid gap-3">
+						@for (movie of results(); track movie.imdbId + movie.season + movie.episode) {
+							<li
+								class="flex gap-4 rounded-[calc(var(--radius-card)*1.4)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-3"
+							>
+								@if (movie.poster) {
+									<img
+										class="aspect-[2/3] w-16 shrink-0 rounded-xl object-cover"
+										[src]="movie.poster"
+										alt=""
+										loading="lazy"
+									/>
+								} @else {
+									<span class="poster poster--b aspect-[2/3] w-16" aria-hidden="true"></span>
+								}
+								<div class="min-w-0 flex-1">
+									<h2 class="text-base font-semibold text-[var(--c-text-strong)]">{{ movie.title }}</h2>
+									<p class="mt-0.5 text-sm text-[var(--c-text)]">
+										@if (movie.year) {
+											{{ movie.year }}
+										}
+										@if (movie.season != null) {
+											· S{{ movie.season }} E{{ movie.episode }}
+										}
+										@if (movie.rating) {
+											· ★ {{ movie.rating }}
+										}
+									</p>
+									@if (movie.line) {
+										<p class="mt-2 text-sm italic text-[var(--c-text-strong)]">"{{ movie.line }}"</p>
+									}
+									@if (movie.timeMs != null) {
+										<p class="mt-1 text-xs text-[var(--c-text-muted)]">
+											<span translate>Said at</span> {{ clock(movie.timeMs) }}
+										</p>
+									}
+									@if (movie.confidence != null) {
+										<div class="mt-2 flex items-center gap-2">
+											<div class="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--c-bg-tertiary)]" aria-hidden="true">
+												<span class="block h-full rounded-full bg-[var(--c-primary)]" [style.width.%]="movie.confidence"></span>
+											</div>
+											<span class="text-xs font-semibold text-[var(--c-text-strong)]">{{ movie.confidence }}%</span>
+										</div>
+									}
+									@if (movie.overview) {
+										<p class="mt-2 line-clamp-2 text-xs leading-5 text-[var(--c-text)]">{{ movie.overview }}</p>
+									}
+								</div>
+							</li>
+						}
+					</ol>
+				}
+			}
+		}
+	</div>
+
+	@if (recent().length) {
+		<div>
+			<div class="flex items-center justify-between gap-3">
+				<h2 class="text-lg font-semibold text-[var(--c-text-strong)]" translate>Recent searches</h2>
+				<button
+					class="theme-focus rounded-md text-sm text-[var(--c-text-muted)] underline underline-offset-4"
+					(click)="clearRecent()"
+					type="button"
+					translate
+				>
+					Clear
+				</button>
+			</div>
+			<ul class="mt-3 grid gap-2">
+				@for (item of recent(); track item) {
+					<li>
+						<button
+							class="theme-interactive theme-focus flex w-full items-center gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 py-3 text-left text-sm text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
+							(click)="find(item)"
+							type="button"
+						>
+							<span class="material-symbols-outlined text-[20px] text-[var(--c-accent)]" aria-hidden="true">keyboard</span>
+							<span class="min-w-0 truncate">{{ item }}</span>
+						</button>
+					</li>
+				}
+			</ul>
+		</div>
+	}
+</section>

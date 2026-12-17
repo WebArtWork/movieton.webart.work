@@ -1,0 +1,93 @@
+rules_version = '2';
+
+// Firestore rules for Movieton (project movieton-app). Deploy with: npm run rules
+//
+// The feedback blocks come from @wawjs/ngx-feedback (node_modules/@wawjs/ngx-feedback/firestore.rules);
+// copy them again when the package changes them. `feedbackUserLinks` is ours: when someone signs in
+// with a Google account that already had an id, the old anonymous id is kept there.
+//
+// Your team is every account with a document in `feedbackTeam/{uid}` (create it in the Firebase
+// console). The team marks messages used, replies (with fromTeam: true) and deletes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isFeedbackTeam() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/feedbackTeam/$(request.auth.uid));
+    }
+
+    // A page id is `<projectId>_<path with / as ~>`, `<projectId>_new` for ideas of new pages.
+    function isFeedbackPageId(projectId, pageId) {
+      return pageId is string
+        && pageId.size() <= 400
+        && pageId.matches('^' + projectId + '_.+$');
+    }
+
+    match /feedbackTeam/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // What a page is for, written by the team, shown at the top of the panel.
+    // Old anonymous ids of an account, written once when a Google sign-in lands on an existing id.
+    match /feedbackUserLinks/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['fromUserIds', 'updatedAt'])
+        && request.resource.data.fromUserIds is list
+        && request.resource.data.fromUserIds.size() <= 20
+        && request.resource.data.updatedAt is int;
+    }
+
+    match /feedbackPages/{pageId} {
+      allow read: if true;
+      allow write: if isFeedbackTeam();
+    }
+
+    match /feedbackSessions/{sessionId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['projectId', 'pageId', 'path', 'kind', 'title', 'userId', 'userName', 'createdAt'])
+        && request.resource.data.keys().hasAll(['projectId', 'pageId', 'path', 'kind', 'title', 'userId', 'userName', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.projectId is string
+        && request.resource.data.projectId.size() > 0
+        && request.resource.data.projectId.size() <= 200
+        && isFeedbackPageId(request.resource.data.projectId, request.resource.data.pageId)
+        && request.resource.data.kind in ['page', 'idea']
+        && request.resource.data.path is string
+        && request.resource.data.path.size() <= 300
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.userName is string
+        && request.resource.data.userName.size() <= 60
+        && request.resource.data.createdAt is int;
+      allow update, delete: if isFeedbackTeam();
+    }
+
+    // Every message carries its session, page and author, and `isUsed` (the team built something from it).
+    match /feedbackMessages/{messageId} {
+      allow read: if true;
+      allow create: if isFeedbackTeam() || (request.auth != null
+        && request.resource.data.keys().hasOnly(['projectId', 'sessionId', 'pageId', 'userId', 'userName', 'text', 'createdAt', 'isUsed', 'fromTeam', 'attachments'])
+        && request.resource.data.keys().hasAll(['projectId', 'sessionId', 'pageId', 'userId', 'userName', 'text', 'createdAt', 'isUsed', 'fromTeam'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.isUsed == false
+        && request.resource.data.fromTeam == false
+        && request.resource.data.text is string
+        // Up to 5 files (screenshots and attachments); the text may be empty when files are attached.
+        && (!('attachments' in request.resource.data) || (request.resource.data.attachments is list
+          && request.resource.data.attachments.size() > 0
+          && request.resource.data.attachments.size() <= 5))
+        && (request.resource.data.text.size() > 0 || 'attachments' in request.resource.data)
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.userName is string
+        && request.resource.data.userName.size() <= 60
+        && request.resource.data.createdAt is int
+        && request.resource.data.sessionId is string
+        && get(/databases/$(database)/documents/feedbackSessions/$(request.resource.data.sessionId)).data.projectId == request.resource.data.projectId
+        && get(/databases/$(database)/documents/feedbackSessions/$(request.resource.data.sessionId)).data.pageId == request.resource.data.pageId);
+      allow update, delete: if isFeedbackTeam();
+    }
+  }
+}

@@ -1,0 +1,85 @@
+@use 'tailwindcss';
+@use './styles/theme';
+
+html,
+body {
+	background: var(--c-bg-primary);
+	color: var(--c-text);
+	font-family: var(--ff-base);
+	font-size: var(--fs);
+	letter-spacing: var(--letter-spacing);
+}
+
+body {
+	min-height: 100vh;
+	margin: 0;
+}
+
+.theme-interactive {
+	transition-duration: var(--motion-fast);
+	transition-property: background-color, border-color, box-shadow, color, opacity, transform;
+	transition-timing-function: var(--easing);
+}
+
+.theme-focus {
+	&:focus-visible {
+		outline: none;
+		box-shadow: var(--focus-ring);
+	}
+}
+
+/* Keep icon ligatures available locally and reserve their width while the font loads. */
+@font-face {
+	font-family: 'Material Symbols Outlined';
+	font-style: normal;
+	font-weight: 400;
+	font-display: block;
+	src: url('/fonts/material-symbols-outlined.woff2') format('woff2');
+}
+
+.material-symbols-outlined {
+	display: inline-block;
+	flex-shrink: 0;
+	width: 1em;
+	overflow: hidden;
+	font-family: 'Material Symbols Outlined';
+	font-style: normal;
+	font-weight: 400;
+	line-height: 1.25;
+	letter-spacing: normal;
+	text-transform: none;
+	white-space: nowrap;
+	word-wrap: normal;
+	direction: ltr;
+	font-feature-settings: 'liga';
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Movie posters for the preview pages: gradients only, no real artwork. */
+.poster {
+	position: relative;
+	display: block;
+	flex-shrink: 0;
+	border-radius: 0.75rem;
+	background: linear-gradient(160deg, #6a4df0, #1b1f4a);
+
+	&--a {
+		background: linear-gradient(160deg, #ffb400, #7a2e0e);
+	}
+
+	&--b {
+		background: linear-gradient(160deg, #3dd6c6, #14305a);
+	}
+
+	&--c {
+		background: linear-gradient(160deg, #ff6b8b, #3b1d5e);
+	}
+}
+
+.no-scrollbar {
+	scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+	display: none;
+}

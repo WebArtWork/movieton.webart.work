@@ -1,0 +1,216 @@
+# Movieton
+
+Movieton is a mobile app that finds a movie from something you remember about it: a line, a short
+clip or a described scene. Think of it as a music recognizer for movies. This repository holds the
+marketing site and the static preview of the app screens. The app features themselves are not built
+yet.
+
+Live domain: `movieton.webart.work`
+
+---
+
+# Status
+
+| Part | State |
+| --- | --- |
+| Landing page (`/`) | Done, English and Ukrainian |
+| App screens (`/search`, `/results`, `/shorts`, `/for-you`, `/profile`) | Static previews with sample data, no logic |
+| Sign in and sign up (`/sign-in`, `/sign-up`) | Google sign-in through Firebase Auth |
+| Feedback panel | Works through our Firebase project once the setup below is done |
+| Subtitle database, speech to text, matching, accounts, suggestions | Not started |
+
+Everything that looks like a result, a saved movie or a suggestion in this repo is sample data.
+Posters are gradients, not real artwork, and the film titles are illustrative.
+
+---
+
+# The idea
+
+People often remember a movie without its title. They remember a line, a face or a scene on a
+train. Movieton takes that fragment, compares it with movie subtitles and returns a short list of
+films that could be the one.
+
+Two rules shape the product:
+
+- The user never gets a single guess. Movieton returns several possible movies, best match first,
+  and the user picks the right one.
+- The user can ask in the language they watched the film in, because the subtitle database is
+  planned to cover many languages.
+
+---
+
+# How a search works
+
+1. **Ask.** The user says a line, records or picks a short video clip, or types what they remember.
+   A half remembered quote is enough.
+2. **Get the words.** Voice and video are turned into text with the speech recognition that is
+   built into the phone. Typed text skips this step.
+3. **Search subtitles.** The text is compared with a database of movie subtitles in many languages.
+4. **Rank.** Each possible movie gets a match score, and the list is ordered from the best fit down.
+5. **Pick.** The user opens the right movie from the list, or saves it to watch later.
+
+This flow is what the landing page describes, and the Search and Results screens preview it.
+
+---
+
+# Product areas
+
+The bottom menu has three places. The profile is reached from the icon in the topbar.
+
+| Screen | Route | Purpose |
+| --- | --- | --- |
+| Find a movie | `/search` | Search by voice, video or text, plus recent searches |
+| Shorts | `/shorts` | A feed of short movie clips to swipe through, with like, save and share |
+| For you | `/for-you` | One virtual-scrolled list of suggested movies (thumb, name, short description, a Watch button that turns into thumbs up and two thumbs up reactions) |
+| Results | `/results` | The ranked list for one search (opened from search, not in the menu) |
+| Profile | `/profile` | Account card, counters, and the language and theme settings |
+| Sign in, Create account | `/sign-in`, `/sign-up` | Account forms, language and theme settings |
+
+How the areas connect:
+
+- A search leads to Results. Any result can be saved, and saved movies live in For you.
+- A clip in Shorts can be saved the same way.
+- Likes, saves and searches feed For you, and the Shorts feed is meant to fit the user's taste
+  better over time.
+
+---
+
+# Planned data and logic
+
+These parts do not exist yet. This section records the intent so the design stays consistent.
+
+**Subtitle database.** Subtitles for movies in many languages. The app starts with English and
+Ukrainian and the database should grow to more languages. Matching should work on the line as the
+user heard it, dubbed or subtitled.
+
+**Matching.** Fuzzy by design. Users remember half a quote or only the situation, so exact string
+matching is not enough. The output is a ranked list with a score per movie and the subtitle
+language the match was found in.
+
+**Speech to text.** Uses the native recognition on the device for voice and for the audio of a
+clip. The server only sees the resulting text.
+
+**Personalization.** Like, save and skip signals build the For you suggestions and shape the
+Shorts feed.
+
+**Accounts.** Google is the only way to sign in. Needed for the saved list, likes and suggestions. A guest can still search.
+
+Open questions to settle before building:
+
+- Where subtitles come from and under which license
+- How scores are calculated and what counts as a match worth showing
+- Where clips for Shorts come from, and the rights for them
+- Which platforms launch first (the app is a mobile app, platforms are not announced)
+- What is stored for guests and for signed in users
+
+---
+
+# The website
+
+Angular 22 with server side prerendering, Tailwind CSS 4 and SCSS. The build produces static HTML
+in `dist/app/browser`, which is deployed as a static site.
+
+## Commands
+
+```
+npm install
+npm start          # dev server on http://localhost:4200
+npm run build      # production prerender plus the SEO files
+```
+
+## Structure
+
+```
+src/app/
+  layouts/topbar    logo, current page name, profile icon (sticky)
+  layouts/footer    pinned rounded menu on every page; full footer on the landing page only
+  pages/            landing, search, results, shorts, for-you, profile, auth, not-found
+  shared/           settings card (language and theme), sample movie data
+src/i18n/           shared translations
+src/i18n/landing/   landing page translations
+src/data/company/   company.json: name, title, description, site URL
+```
+
+## Things worth knowing
+
+**Translations.** Two languages: English (`en`, source text) and Ukrainian (`ua`). Each `.json` is a
+list of strings, and the Ukrainian list has the same order and length as the English one. The
+English text in a template is the key, so a changed sentence must be changed in both the template
+and the JSON files. The landing page keeps its own bundle in `src/i18n/landing/` and loads it on
+that page. Never use the em dash in any text.
+
+**Language detection.** On a first visit the site picks English or Ukrainian from the browser
+language (`uk` is mapped to `ua`), then from the timezone. A saved choice always wins. The same
+rule is mirrored in the startup script in `src/index.html` so the loading screen covers the English
+prerender. The language and theme controls are on the profile and sign pages, not in the topbar.
+
+**Icons.** The Material Symbols font in `src/assets/fonts` is a small custom subset. An icon that is
+not in it shows as a plain letter. Check the font before using a new icon name, and add the glyph
+to the file first.
+
+**Theme.** Dark is the default. Colors come from CSS variables in `src/styles/_theme.scss`.
+
+**Prerender safety.** Browser only code must be guarded. Prerendered pages always contain the
+English text, and translations apply in the browser.
+
+**Sample data.** The preview pages read from `src/app/shared/sample-movies.ts`. Replace it when real
+data exists.
+
+## Find a movie (Wyzie and TMDB)
+
+The Find a movie page works against real data.
+
+- **One line** of dialogue goes to Wyzie `GET /quote`. **Two or more lines** (one per row) go to
+  `POST /identify`, which scores the candidates. Voice input uses the browser's speech recognition
+  (English or Ukrainian, following the app language) and fills the same text box.
+- TMDB adds the poster, description and rating for each match (looked up by IMDb id).
+- Recent searches are kept in the browser only. Video search shows as "Soon": it needs a paid Wyzie key.
+- Code: `src/app/feature/search/movie-search.service.ts` and `src/app/pages/search/`.
+
+Keys go in `src/environments/environment.prod.ts` (`wyzie.key`, `tmdb.key`). Both run in the browser,
+so anyone can read them: use a free Wyzie key (sub.wyzie.io/redeem) and a TMDB key you can rotate.
+`/identify` refuses browser-safe (`wyzie-pub-`) keys. Without a Wyzie key the page shows
+"Search is not connected yet." Without a TMDB key results show without posters.
+
+## Feedback, sign-in and Firebase
+
+The project uses its own Firebase project, `movieton-app` (web config in
+`src/environments/environment.prod.ts`; it is public by design).
+
+- **Feedback.** `@wawjs/ngx-feedback` adds a panel on every page. The chat icon next to the profile
+  icon in the topbar opens it, and so does `Alt+Shift+F`. Feedback is stored in Firestore under the
+  project id `movieton`. File attachments and screenshots are off until storage is wired up
+  (`upload` in `app.config.ts`). The panel text is English only for now.
+- **Sign-in.** `AuthService` (`src/app/feature/auth`) signs in with Google only. A visitor starts
+  as an anonymous user, which the feedback panel creates the first time someone writes. Signing in
+  with Google links the Google account to that same user, so the id and the feedback written before
+  stay. If the Google account already has an id from another device, the user switches to it and the
+  old id is saved in `feedbackUserLinks/{newId}` so the old data can be attached to the account.
+- **Rules.** `firestore.rules` holds the rules: the feedback rules from the package plus
+  `feedbackUserLinks`. Deploy them with:
+
+```
+firebase login
+npm run rules
+```
+
+One time setup in the Firebase console for `movieton-app`:
+
+1. Create the Firestore database.
+2. Authentication, Sign-in method: enable **Anonymous** and **Google**.
+3. Authentication, Settings, Authorized domains: add `localhost` and `movieton.webart.work`.
+4. To reply to feedback and mark messages used, add a document `feedbackTeam/{uid}` for each team
+   account (any field, for example `name`). The uid is shown in Authentication, Users.
+
+Without the deployed rules the panel shows "Something went wrong".
+
+## Deployment
+
+GitHub Actions builds the app and pushes `dist/app/browser` to `gh-pages`, with the `CNAME` file for
+the custom domain. The workflow is `.github/workflows/deploy.yml`.
+
+## Code style
+
+Tabs, single quotes, 100 character lines (`.editorconfig`, `.prettierrc`). Standalone components,
+signals for state, Signal Forms for forms, Tailwind first and SCSS only where Tailwind does not fit.
+More detail for contributors and AI tools is in `AGENTS.md`.

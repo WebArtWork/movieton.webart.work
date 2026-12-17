@@ -1,0 +1,50 @@
+<section
+	class="rounded-[calc(var(--radius-card)*2)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-5 shadow-[var(--shadow-sm)] sm:p-6"
+>
+	<h2 class="text-lg font-semibold text-[var(--c-text-strong)]" translate>Settings</h2>
+
+	<div class="mt-4 grid gap-5">
+		<div class="grid gap-2">
+			<p class="text-sm font-medium text-[var(--c-text-muted)]" translate>Language</p>
+			<div class="flex flex-wrap gap-2">
+				@for (language of languages(); track language.code) {
+					<button
+						class="settings-option theme-interactive theme-focus inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-4 text-sm font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
+						[attr.aria-pressed]="language.code === activeLanguage()"
+						(click)="setLanguage(language)"
+						type="button"
+					>
+						<img
+							class="h-4 w-6 rounded-[3px] border border-black/10 object-cover"
+							alt=""
+							[ngSrc]="language.flagSrc"
+							width="24"
+							height="16"
+						/>
+						<span>{{ language.nativeName }}</span>
+					</button>
+				}
+			</div>
+		</div>
+
+		<div class="grid gap-2">
+			<p class="text-sm font-medium text-[var(--c-text-muted)]" translate>Theme</p>
+			<div class="flex flex-wrap gap-2">
+				@for (theme of themes; track theme.mode) {
+					<!-- The active look follows <html data-mode>, which index.html sets before first paint, so the
+					     prerendered page never highlights the wrong theme. -->
+					<button
+						class="settings-option settings-theme theme-interactive theme-focus inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-4 text-sm font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
+						[attr.data-theme]="theme.mode"
+						[attr.aria-pressed]="theme.mode === mode()"
+						(click)="setMode(theme.mode)"
+						type="button"
+					>
+						<span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ theme.icon }}</span>
+						<span [translate]="theme.label">{{ theme.label }}</span>
+					</button>
+				}
+			</div>
+		</div>
+	</div>
+</section>

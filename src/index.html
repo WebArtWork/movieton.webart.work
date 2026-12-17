@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-startup-language="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Find a Movie by Quote | Movieton</title>
+		<base href="/" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script>
+			try {
+				const storedMode = localStorage.getItem('theme.mode');
+				const preferredMode = storedMode === 'dark' || storedMode === 'light' ? storedMode : 'dark';
+				localStorage.setItem('theme.mode', preferredMode);
+				document.documentElement.setAttribute('data-mode', preferredMode);
+			} catch {}
+		</script>
+
+		<meta
+			name="description"
+			content="Remember a line but can’t name the movie? Movieton looks for matches in movie and TV subtitles using dialogue you type or say."
+		/>
+		<meta name="author" content="Movieton" />
+		<meta name="robots" content="index, follow" />
+		<!-- Dark --c-bg-primary (the default mode); the app updates it to the active mode. -->
+		<meta name="theme-color" content="#0d0f1a" />
+
+		<meta itemprop="name" content="Movieton" />
+		<meta
+			itemprop="description"
+			content="Remember a line but can’t name the movie? Movieton looks for matches in movie and TV subtitles using dialogue you type or say."
+		/>
+		<meta itemprop="image" content="https://movieton.webart.work/seo/home.jpg" />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Movieton" />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:url" content="https://movieton.webart.work/" />
+		<meta property="og:title" content="Find a Movie by Quote | Movieton" />
+		<meta
+			property="og:description"
+			content="Remember a line but can’t name the movie? Movieton looks for matches in movie and TV subtitles using dialogue you type or say."
+		/>
+		<meta property="og:image" content="https://movieton.webart.work/seo/home.jpg" />
+		<meta property="og:image:alt" content="An amber projector beam lights a rainy scene on a cinema screen." />
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content="Find a Movie by Quote | Movieton" />
+		<meta
+			name="twitter:description"
+			content="Remember a line but can’t name the movie? Movieton looks for matches in movie and TV subtitles using dialogue you type or say."
+		/>
+		<meta name="twitter:image" content="https://movieton.webart.work/seo/home.jpg" />
+		<meta name="twitter:image:alt" content="An amber projector beam lights a rainy scene on a cinema screen." />
+		<meta name="twitter:image:src" content="https://movieton.webart.work/seo/home.jpg" />
+
+		<link rel="canonical" href="https://movieton.webart.work/" />
+		<link rel="icon" type="image/png" href="favicon.png" />
+		<link rel="preload" href="/fonts/material-symbols-outlined.woff2" as="font" type="font/woff2" crossorigin />
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+		<!-- Startup screen (ngx-ui provideStartup): decide before first paint whether to cover the page. -->
+		<script>
+			(function () {
+				var root = document.documentElement;
+				var show = root.getAttribute('data-startup') === 'always';
+				if (!show) {
+					try {
+						// ngx-translate saves the language through the ngx-core store, which prefixes keys
+						// with 'waStore' by default (provideNgxCore({ store: { prefix } })).
+						var language = localStorage.getItem('waStoretranslate.language');
+						var base = root.getAttribute('data-startup-language');
+						// First visit: mirror the detector in app.config.ts (browser language, uk means ua).
+						if (!language) {
+							var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+							for (var i = 0; i < list.length && !language; i++) {
+								var code = String(list[i] || '').split(/[-_]/)[0].toLowerCase();
+								if (code === 'uk' || code === 'ua') language = 'ua';
+								else if (code === 'en') language = 'en';
+							}
+						}
+						show = !!language && !!base && language !== base;
+						// Signed in before: keep the screen up until the account is restored (AuthService.whenReady).
+						if (localStorage.getItem('movieton.signedIn') === '1') show = true;
+					} catch (e) {}
+				}
+				if (show) {
+					root.classList.add('wstartup-pending');
+					// Safety net in case the app bundle never starts.
+					setTimeout(function () {
+						root.classList.remove('wstartup-pending');
+					}, 15000);
+				}
+			})();
+		</script>
+	</head>
+	<body>
+		<div id="wstartup" class="wstartup" role="status" aria-live="polite">
+			<div class="wstartup__content">
+				<img class="wstartup__logo" src="logo.png" alt="" width="64" height="64" />
+				<svg class="wstartup__spinner" viewBox="0 0 50 50" aria-hidden="true">
+					<circle class="wstartup__track" cx="25" cy="25" r="20" fill="none" stroke-width="4"></circle>
+					<circle class="wstartup__arc" cx="25" cy="25" r="20" fill="none" stroke-width="4"></circle>
+				</svg>
+				<span class="wstartup__label">Loading</span>
+			</div>
+		</div>
+		<app-root></app-root>
+	</body>
+</html>

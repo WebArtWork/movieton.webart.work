@@ -1,0 +1,54 @@
+<header
+	class="relative z-50 border-b border-[var(--c-border)] bg-[var(--c-bg-secondary)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--c-bg-secondary)]/80"
+>
+	<div
+		class="mx-auto flex min-h-16 w-full max-w-[var(--container)] items-center justify-between gap-3 px-4 py-3 sm:px-6"
+	>
+		<div class="flex min-w-0 items-center gap-3">
+			<a
+				class="theme-focus inline-flex min-h-11 shrink-0 items-center rounded-xl"
+				aria-label="Go to home page"
+				routerLink="/"
+			>
+				<img
+					class="h-10 w-auto"
+					alt=""
+					ngSrc="logo.png"
+					width="40"
+					height="40"
+					priority
+				/>
+			</a>
+			<span class="h-6 w-px shrink-0 bg-[var(--c-border)]" aria-hidden="true"></span>
+			<p class="truncate text-lg font-semibold tracking-[-0.01em] text-[var(--c-text-strong)]">
+				{{ pageName() }}
+			</p>
+		</div>
+
+		<div class="flex shrink-0 items-center gap-2">
+			<button
+				class="theme-interactive theme-focus inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
+				aria-label="Send feedback"
+				(click)="feedback.open()"
+				type="button"
+			>
+				<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-4 4v-4h-.5A.5.5 0 0 1 4 15.5z" />
+					<path d="M8 8.5h8M8 11.5h5" />
+				</svg>
+			</button>
+
+			<a
+				class="theme-interactive theme-focus inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
+				aria-label="Profile"
+				routerLink="/profile"
+			>
+				@if (auth.signedIn() && auth.user()?.photo) {
+					<img class="size-full object-cover" [src]="auth.user()?.photo" alt="" referrerpolicy="no-referrer" />
+				} @else {
+					<span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+				}
+			</a>
+		</div>
+	</div>
+</header>

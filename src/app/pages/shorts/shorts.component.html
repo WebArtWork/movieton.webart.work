@@ -1,0 +1,83 @@
+<div class="no-scrollbar h-full snap-y snap-mandatory overflow-y-scroll overscroll-contain">
+	@for (clip of clips; track clip.title) {
+		<article class="flex h-full snap-start snap-always items-end justify-center" data-slide>
+			<div
+				[class]="'poster poster--' + clip.tone + ' relative h-full min-w-0 flex-1 overflow-hidden sm:aspect-[9/16] sm:flex-none'"
+			>
+				<video
+					#video
+					class="absolute inset-0 size-full cursor-pointer object-cover"
+					[src]="clip.video"
+					[attr.aria-label]="clip.title"
+					loop
+					muted
+					playsinline
+					preload="metadata"
+					(click)="togglePlay(video)"
+				></video>
+				<div
+					class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25"
+					aria-hidden="true"
+				></div>
+				<p
+					class="pointer-events-none absolute left-3 top-3 rounded-full bg-black/40 px-3 py-1 text-xs font-semibold text-white"
+					translate
+				>
+					Preview with sample data
+				</p>
+				<div class="pointer-events-none absolute inset-x-4 bottom-28 grid gap-1">
+					<h2 class="text-xl font-semibold text-white" [translate]="clip.title">{{ clip.title }}</h2>
+					<p class="text-sm text-white/80">
+						{{ clip.year }} ·
+						<span [translate]="clip.genre">{{ clip.genre }}</span>
+					</p>
+				</div>
+			</div>
+
+			<div class="flex w-16 shrink-0 flex-col items-center gap-4 pb-28 text-white">
+				<button
+					class="theme-focus inline-flex size-12 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+					[class.text-red-400]="liked().has(clip.title)"
+					[attr.aria-pressed]="liked().has(clip.title)"
+					aria-label="Like"
+					(click)="toggle(liked, clip.title)"
+					type="button"
+				>
+					<span class="material-symbols-outlined text-[26px]" aria-hidden="true">favorite</span>
+				</button>
+				<button
+					class="theme-focus inline-flex size-12 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+					[class.text-[var(--c-primary)]]="saved().has(clip.title)"
+					[attr.aria-pressed]="saved().has(clip.title)"
+					aria-label="Add to watch list"
+					(click)="toggle(saved, clip.title)"
+					type="button"
+				>
+					<span class="material-symbols-outlined text-[26px]" aria-hidden="true">bookmark_add</span>
+				</button>
+				<button
+					class="theme-focus inline-flex size-12 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+					aria-label="Share"
+					type="button"
+				>
+					<span class="material-symbols-outlined text-[26px]" aria-hidden="true">share</span>
+				</button>
+				<button
+					class="theme-focus inline-flex size-12 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+					[attr.aria-label]="muted() ? 'Turn sound on' : 'Turn sound off'"
+					(click)="toggleMute()"
+					type="button"
+				>
+					<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+						@if (muted()) {
+							<path d="m16 9.5 5 5m0-5-5 5" />
+						} @else {
+							<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
+						}
+					</svg>
+				</button>
+			</div>
+		</article>
+	}
+</div>

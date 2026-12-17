@@ -1,0 +1,364 @@
+<!-- Hero -->
+<section class="hero" aria-labelledby="landing-title">
+	<div
+		class="mx-auto grid max-w-[var(--container)] items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-12 lg:py-[var(--sp-16)]"
+	>
+		<div class="min-w-0">
+			<p
+				class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--c-text)]"
+			>
+				<span class="size-2 rounded-full bg-[var(--c-primary)]" aria-hidden="true"></span>
+				<span translate>In development</span>
+			</p>
+			<h1
+				id="landing-title"
+				class="mt-4 max-w-xl text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.04em] text-[var(--c-text-strong)] sm:text-5xl lg:text-6xl"
+				translate
+			>
+				Find a movie from a quote or scene
+			</h1>
+			<p class="mt-5 max-w-lg text-base leading-relaxed text-[var(--c-text)] sm:text-lg" translate>
+				Say a line, share a short clip or describe the scene. Movieton searches subtitles to find possible matches.
+			</p>
+			<div class="mt-8 flex flex-wrap items-center gap-3">
+				<a
+					class="theme-interactive theme-focus inline-flex min-h-12 items-center rounded-[var(--radius-btn)] bg-[var(--c-primary)] px-5 py-3 text-sm font-semibold text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)]"
+					routerLink="/sign-up"
+				>
+					<span class="action-label" translate>Preview sign-up</span>
+				</a>
+				<a
+					class="theme-interactive theme-focus inline-flex min-h-12 items-center rounded-[var(--radius-btn)] px-4 text-sm font-semibold text-[var(--c-text-strong)] underline-offset-4 hover:underline"
+					routerLink="/"
+					fragment="how-it-works"
+					translate
+				>
+					See how it works
+				</a>
+			</div>
+		</div>
+
+		<figure class="showcase mx-auto grid w-full min-w-0 max-w-[40rem] justify-items-center gap-4 px-4 py-6 sm:p-8">
+			<figcaption class="text-sm font-medium text-white/80" translate>Illustrative example</figcaption>
+			<div class="search-preview w-full max-w-sm p-4 sm:p-5">
+				<p class="flex items-center gap-3 text-sm leading-relaxed text-white">
+					<span class="material-symbols-outlined preview-mic shrink-0" aria-hidden="true">mic</span>
+					<span translate>A dad leaves his daughter and flies through a wormhole</span>
+				</p>
+				<p class="mb-2 mt-5 text-sm font-semibold text-white/80" translate>Best matches</p>
+				<ol class="grid gap-2">
+					@for (match of matches; track match) {
+						<li class="preview-result flex min-h-12 items-center px-3 py-2 text-sm text-white">
+							<span [translate]="match">{{ match }}</span>
+						</li>
+					}
+				</ol>
+			</div>
+		</figure>
+	</div>
+</section>
+
+<!-- Problem -->
+<section class="border-y border-[var(--c-border)] bg-[var(--c-bg-secondary)]" aria-labelledby="problem-title">
+	<div class="mx-auto grid max-w-[var(--container)] gap-6 px-4 py-14 sm:px-6 md:grid-cols-[1fr_1.4fr] md:gap-16 md:py-20">
+		<h2
+			id="problem-title"
+			class="text-3xl font-semibold leading-tight tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-4xl"
+			translate
+		>
+			You know the movie, just not its name
+		</h2>
+		<p class="text-base leading-8 text-[var(--c-text)] sm:text-lg" translate>
+			You remember a line, a face, a scene on a train, but the title is gone. Movieton takes what you remember and gives you a short list of films to check. Then you can start watching.
+		</p>
+	</div>
+</section>
+
+<!-- How it works -->
+<section id="how-it-works" class="scroll-mt-8" aria-labelledby="how-title">
+	<div class="mx-auto max-w-[var(--container)] px-4 py-16 sm:px-6 sm:py-24">
+		<div class="max-w-2xl">
+			<h2
+				id="how-title"
+				class="text-3xl font-semibold leading-tight tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-4xl"
+				translate
+			>
+				How it works
+			</h2>
+		</div>
+		<ol class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			@for (step of steps; track step.title) {
+				<li
+					class="relative rounded-[calc(var(--radius-card)*1.6)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6"
+				>
+					<span
+						class="flex size-12 items-center justify-center rounded-2xl bg-[var(--c-accent-soft)] text-[var(--c-accent)]"
+					>
+						<span class="material-symbols-outlined text-[26px]" aria-hidden="true">{{ step.icon }}</span>
+					</span>
+					<h3 class="mt-5 text-lg font-semibold text-[var(--c-text-strong)]" [translate]="step.title">
+						{{ step.title }}
+					</h3>
+					<p class="mt-2 text-sm leading-7 text-[var(--c-text)]" [translate]="step.text">{{ step.text }}</p>
+				</li>
+			}
+		</ol>
+	</div>
+</section>
+
+<!-- Features -->
+<section class="bg-[var(--c-bg-secondary)] border-y border-[var(--c-border)]" aria-labelledby="features-title">
+	<div class="mx-auto max-w-[var(--container)] px-4 py-16 sm:px-6 sm:py-24">
+		<div class="max-w-2xl">
+			<h2
+				id="features-title"
+				class="text-3xl font-semibold leading-tight tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-4xl"
+				translate
+			>
+				What Movieton does
+			</h2>
+			<p class="mt-4 text-base leading-8 text-[var(--c-text)]" translate>
+				Find possible matches and keep the films you like.
+			</p>
+		</div>
+		<ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			@for (feature of features; track feature.title) {
+				<li
+					class="feature rounded-[calc(var(--radius-card)*1.6)] border border-[var(--c-border)] bg-[var(--c-bg-primary)] p-6"
+				>
+					<span
+						class="flex size-12 items-center justify-center rounded-2xl bg-[var(--c-primary)] text-[var(--c-on-primary)]"
+					>
+						<span class="material-symbols-outlined text-[26px]" aria-hidden="true">{{ feature.icon }}</span>
+					</span>
+					<h3 class="mt-5 text-lg font-semibold text-[var(--c-text-strong)]" [translate]="feature.title">
+						{{ feature.title }}
+					</h3>
+					<p class="mt-2 text-sm leading-7 text-[var(--c-text)]" [translate]="feature.text">
+						{{ feature.text }}
+					</p>
+				</li>
+			}
+		</ul>
+	</div>
+</section>
+
+<!-- Inside the app -->
+<section aria-labelledby="areas-title">
+	<div class="mx-auto max-w-[var(--container)] px-4 py-16 sm:px-6 sm:py-24">
+		<div class="max-w-2xl">
+			<h2
+				id="areas-title"
+				class="text-3xl font-semibold leading-tight tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-4xl"
+				translate
+			>
+				Inside the app
+			</h2>
+			<p class="mt-4 text-base leading-8 text-[var(--c-text)]" translate>
+				The menu at the bottom of the screen takes you to four places.
+			</p>
+		</div>
+		<ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			@for (area of areas; track area.title) {
+				<li
+					class="feature rounded-[calc(var(--radius-card)*1.6)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6"
+				>
+					<span
+						class="flex size-12 items-center justify-center rounded-2xl bg-[var(--c-accent-soft)] text-[var(--c-accent)]"
+					>
+						<span class="material-symbols-outlined text-[26px]" aria-hidden="true">{{ area.icon }}</span>
+					</span>
+					<h3 class="mt-5 text-lg font-semibold text-[var(--c-text-strong)]" [translate]="area.title">
+						{{ area.title }}
+					</h3>
+					<p class="mt-2 text-sm leading-7 text-[var(--c-text)]" [translate]="area.text">{{ area.text }}</p>
+				</li>
+			}
+		</ul>
+	</div>
+</section>
+
+<!-- Languages -->
+<section class="bg-[var(--c-bg-secondary)] border-y border-[var(--c-border)]" aria-labelledby="languages-title">
+	<div class="mx-auto grid max-w-[var(--container)] items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16">
+		<div>
+			<h2
+				id="languages-title"
+				class="text-3xl font-semibold leading-tight tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-4xl"
+				translate
+			>
+				Search in the language you watched it in
+			</h2>
+			<p class="mt-4 text-base leading-8 text-[var(--c-text)]" translate>
+				We are building a database of movie subtitles in many languages, so the line you remember can be in whichever language you watched the film in.
+			</p>
+		</div>
+		<ul class="flex flex-wrap gap-3" aria-label="Languages">
+			@for (language of languages; track language) {
+				<li
+					class="rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-5 py-2.5 text-sm font-medium text-[var(--c-text-strong)]"
+				>
+					{{ language }}
+				</li>
+			}
+			<li
+				class="rounded-full border border-dashed border-[var(--c-border)] px-5 py-2.5 text-sm font-medium text-[var(--c-text-muted)]"
+				translate
+			>
+				and more
+			</li>
+		</ul>
+	</div>
+</section>
+
+<!-- Shorts -->
+<section aria-labelledby="reels-title">
+	<div class="mx-auto grid max-w-[var(--container)] items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16">
+		<figure class="order-last mx-auto flex flex-col items-center gap-4 lg:order-first">
+			<div class="phone phone--small" aria-hidden="true">
+				<div class="phone__notch"></div>
+				<div class="phone__screen reel">
+					<p class="reel__tag" translate>Shorts</p>
+					<div class="reel__actions">
+						<span class="material-symbols-outlined">favorite</span>
+						<span class="material-symbols-outlined">bookmark_add</span>
+						<span class="material-symbols-outlined">share</span>
+					</div>
+					<div class="reel__caption">
+						<p class="reel__title" translate>Interstellar</p>
+						<p class="reel__meta" translate>Sci-fi</p>
+						<span class="reel__progress"><span></span></span>
+					</div>
+				</div>
+			</div>
+			<figcaption class="text-xs text-[var(--c-text-muted)]" translate>Illustrative example</figcaption>
+		</figure>
+		<div>
+			<h2
+				id="reels-title"
+				class="text-3xl font-semibold leading-tight tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-4xl"
+				translate
+			>
+				Shorts: movie clips to swipe through
+			</h2>
+			<p class="mt-4 text-base leading-8 text-[var(--c-text)]" translate>
+				Swipe through short clips from movies like a feed. Like one? Save it and decide later.
+			</p>
+			<ul class="mt-6 grid gap-3">
+				@for (point of reelPoints; track point) {
+					<li class="flex items-start gap-3 text-base text-[var(--c-text-strong)]">
+						<span class="material-symbols-outlined mt-0.5 text-[22px] text-[var(--c-accent)]" aria-hidden="true">check_circle</span>
+						<span [translate]="point">{{ point }}</span>
+					</li>
+				}
+			</ul>
+		</div>
+	</div>
+</section>
+
+<!-- For you -->
+<section class="bg-[var(--c-bg-secondary)] border-y border-[var(--c-border)]" aria-labelledby="foryou-title">
+	<div class="mx-auto grid max-w-[var(--container)] items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16">
+		<div>
+			<h2
+				id="foryou-title"
+				class="text-3xl font-semibold leading-tight tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-4xl"
+				translate
+			>
+				Suggestions that fit your taste
+			</h2>
+			<p class="mt-4 text-base leading-8 text-[var(--c-text)]" translate>
+				Like, save or skip, and Movieton learns what you enjoy. New picks appear in For you, so choosing the next movie takes less guessing.
+			</p>
+		</div>
+		<div
+			class="rounded-[calc(var(--radius-card)*2)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 shadow-[var(--shadow-md)]"
+			aria-hidden="true"
+		>
+			<p class="inline-flex items-center gap-2 text-sm font-medium text-[var(--c-text)]">
+				<span class="material-symbols-outlined text-[20px] text-[var(--c-primary)]">auto_awesome</span>
+				<span translate>Because you liked Interstellar</span>
+			</p>
+			<ul class="mt-5 grid grid-cols-3 gap-3">
+				<li>
+					<span class="poster poster--b block aspect-[2/3] w-full"></span>
+					<span class="mt-2 block text-sm font-medium text-[var(--c-text-strong)]" translate>Arrival</span>
+				</li>
+				<li>
+					<span class="poster poster--c block aspect-[2/3] w-full"></span>
+					<span class="mt-2 block text-sm font-medium text-[var(--c-text-strong)]" translate>Moon</span>
+				</li>
+				<li>
+					<span class="poster poster--a block aspect-[2/3] w-full"></span>
+					<span class="mt-2 block text-sm font-medium text-[var(--c-text-strong)]" translate>Sunshine</span>
+				</li>
+			</ul>
+		</div>
+	</div>
+</section>
+
+<!-- FAQ -->
+<section aria-labelledby="faq-title">
+	<div class="mx-auto grid max-w-[var(--container)] gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+		<div>
+			<h2
+				id="faq-title"
+				class="text-3xl font-semibold leading-tight tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-4xl"
+				translate
+			>
+				Frequently asked questions
+			</h2>
+		</div>
+		<div class="grid gap-3">
+			@for (item of faq; track item.question) {
+				<details
+					class="faq rounded-[calc(var(--radius-card)*1.4)] border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-5 py-4"
+				>
+					<summary
+						class="theme-focus flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-md text-base font-semibold text-[var(--c-text-strong)]"
+					>
+						<span [translate]="item.question">{{ item.question }}</span>
+						<span class="faq__icon material-symbols-outlined text-[24px]" aria-hidden="true">add</span>
+					</summary>
+					<p class="mt-2 pr-8 text-sm leading-7 text-[var(--c-text)]" [translate]="item.answer">
+						{{ item.answer }}
+					</p>
+				</details>
+			}
+		</div>
+	</div>
+</section>
+
+<!-- Final CTA -->
+<section aria-labelledby="cta-title">
+	<div class="mx-auto max-w-[var(--container)] px-4 py-16 sm:px-6 sm:py-24">
+		<div class="cta relative isolate overflow-hidden rounded-[calc(var(--radius-card)*3)] px-6 py-14 text-center sm:px-12 sm:py-20">
+			<h2
+				id="cta-title"
+				class="mx-auto max-w-2xl text-3xl font-semibold leading-tight tracking-[-0.03em] text-white sm:text-5xl"
+				translate
+			>
+				Account preview
+			</h2>
+			<p class="mx-auto mt-4 max-w-xl text-base leading-8 text-white/80" translate>
+				Registration opens at launch. You can preview it now.
+			</p>
+			<div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+				<a
+					class="theme-interactive theme-focus inline-flex min-h-12 items-center rounded-[var(--radius-btn)] bg-[var(--c-primary)] px-6 py-3 text-sm font-semibold text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)]"
+					routerLink="/sign-up"
+					translate
+				>
+					Preview sign-up
+				</a>
+				<a
+					class="theme-interactive theme-focus inline-flex min-h-12 items-center rounded-[var(--radius-btn)] border border-white/30 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10"
+					routerLink="/sign-in"
+					translate
+				>
+					Sign in
+				</a>
+			</div>
+		</div>
+	</div>
+</section>

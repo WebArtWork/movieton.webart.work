@@ -1,0 +1,11 @@
+:host {
+	display: block;
+}
+
+.settings-option[aria-pressed='true']:not(.settings-theme),
+:host-context(html:not([data-mode='dark'])) .settings-theme[data-theme='light'],
+:host-context(html[data-mode='dark']) .settings-theme[data-theme='dark'] {
+	border-color: var(--c-primary);
+	background: var(--c-accent-soft);
+}
+
