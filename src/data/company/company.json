@@ -18,12 +18,6 @@
 			"image": "/seo/search.jpg",
 			"imageAlt": "A vintage microphone beside an amber waveform and a strip of film."
 		},
-		"/results": {
-			"title": "Movie Search Results and Match Scores",
-			"description": "See a sample Movieton results list with films ranked by match score, along with release years, genres, and subtitle languages.",
-			"image": "/seo/results.jpg",
-			"imageAlt": "Three film frames stand together, with the front frame highlighted in amber."
-		},
 		"/shorts": {
 			"title": "Shorts Feed Preview",
 			"description": "Browse Movieton’s vertical feed of sample clips. Try the controls to like or bookmark a clip and turn sound on or off.",
@@ -36,23 +30,23 @@
 			"image": "/seo/for-you.jpg",
 			"imageAlt": "A projector illuminates three film frames showing different landscapes."
 		},
+		"/movie": {
+			"title": "Movie Details",
+			"description": "Cast, trailer, where to watch and similar titles for a movie or show on Movieton.",
+			"image": "/seo/search.jpg",
+			"imageAlt": "A vintage microphone beside an amber waveform and a strip of film."
+		},
+		"/person": {
+			"title": "Actor Profile",
+			"description": "Biography, best known roles and the full filmography of an actor on Movieton.",
+			"image": "/seo/search.jpg",
+			"imageAlt": "A vintage microphone beside an amber waveform and a strip of film."
+		},
 		"/profile": {
 			"title": "Account Profile",
 			"description": "View your Movieton profile or continue with Google from the guest screen. Settings let you choose your language and theme.",
 			"image": "/seo/profile.jpg",
 			"imageAlt": "A generic portrait silhouette framed by an amber circle."
-		},
-		"/sign-in": {
-			"title": "Sign In with Google",
-			"description": "Continue with Google to sign in to Movieton and open your profile.",
-			"image": "/seo/sign-in.jpg",
-			"imageAlt": "A half-open cinema door casts warm light into a dark hallway."
-		},
-		"/sign-up": {
-			"title": "Create an Account with Google",
-			"description": "Use Google to create your Movieton account, then choose your language and theme in your profile.",
-			"image": "/seo/sign-up.jpg",
-			"imageAlt": "A gold admission ticket on a cinema counter."
 		},
 		"/404": {
 			"title": "Page Not Found",

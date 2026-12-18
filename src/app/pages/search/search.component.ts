@@ -1,10 +1,10 @@
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DestroyRef, inject, PLATFORM_ID, signal } from '@angular/core';
 import { form, FormField, maxLength, minLength } from '@angular/forms/signals';
-import { LanguageService, TranslateDirective } from '@wawjs/ngx-translate';
+import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 import { MovieMatch, MovieSearchService, SearchError, SearchFailure } from '../../feature/search/movie-search.service';
+import { MovieRowComponent } from '../../shared/movie-row/movie-row.component';
 
-type Mode = 'voice' | 'text';
 type Status = 'idle' | 'loading' | 'done' | SearchFailure;
 
 interface SpeechRecognitionLike {
@@ -21,42 +21,61 @@ interface SpeechRecognitionLike {
 const RECENT_KEY = 'movieton.recent';
 const RECENT_LIMIT = 5;
 
-/** Find a movie from a line of dialogue: typed or spoken, matched against subtitles by Wyzie. */
+/**
+ * Find a movie from a line of dialogue, typed or spoken, matched against subtitles by Wyzie.
+ * One message bar keeps the sent line. Before the first search it sits above the bottom menu; once
+ * a search has started it sits at the top and only the list scrolls, between it and the menu. While the bar is
+ * empty, or before anything is sent, the page lists recent searches; otherwise the movies found.
+ */
 @Component({
-	imports: [FormField, TranslateDirective],
+	imports: [FormField, MovieRowComponent, NgTemplateOutlet, TranslateDirective],
 	templateUrl: './search.component.html',
 })
 export class SearchComponent {
 	private readonly _search = inject(MovieSearchService);
 	private readonly _language = inject(LanguageService);
+	private readonly _translate = inject(TranslateService);
 	private readonly _isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 	private _recognition?: SpeechRecognitionLike;
 
-	protected readonly mode = signal<Mode>('voice');
 	protected readonly status = signal<Status>('idle');
 	protected readonly results = signal<MovieMatch[]>([]);
 	protected readonly listening = signal(false);
 	protected readonly recent = signal<string[]>(this._loadRecent());
 	protected readonly voiceSupported = signal(this._isBrowser && !!this._speechCtor());
-	protected readonly bars = [3, 6, 9, 5, 8, 4, 7, 3, 6];
+	protected readonly placeholderText = this._translate.translate('Type or say a line');
+	protected readonly listeningText = this._translate.translate('Listening, tap the mic to stop');
 
 	protected readonly model = signal({ text: '' });
 	protected readonly searchForm = form(this.model, (path) => {
 		minLength(path.text, 3);
 		maxLength(path.text, 4000);
 	});
+	/** A search was sent and not cleared with the bar's clear button. */
+	protected readonly started = computed(() => this.status() !== 'idle');
+	protected readonly showResults = computed(() => this.status() !== 'idle' && !!this.model().text.trim());
 	protected readonly canSearch = computed(() => this.model().text.trim().length >= 3 && this.status() !== 'loading');
 
 	constructor() {
 		inject(DestroyRef).onDestroy(() => this._recognition?.stop());
 	}
 
-	protected setMode(mode: Mode) {
-		this.mode.set(mode);
-
-		if (mode === 'text') {
-			this._recognition?.stop();
+	/** Enter sends; Shift+Enter starts a new row for a second line. */
+	protected onEnter(event: Event) {
+		if ((event as KeyboardEvent).shiftKey) {
+			return;
 		}
+
+		event.preventDefault();
+		void this.find();
+	}
+
+	/** Back to the recent searches with an empty bar. */
+	protected reset() {
+		this._recognition?.stop();
+		this.status.set('idle');
+		this.results.set([]);
+		this.model.set({ text: '' });
 	}
 
 	protected toggleListening() {

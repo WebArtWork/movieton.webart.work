@@ -14,8 +14,7 @@ Live domain: `movieton.webart.work`
 | Part | State |
 | --- | --- |
 | Landing page (`/`) | Done, English and Ukrainian |
-| App screens (`/search`, `/results`, `/shorts`, `/for-you`, `/profile`) | Static previews with sample data, no logic |
-| Sign in and sign up (`/sign-in`, `/sign-up`) | Google sign-in through Firebase Auth |
+| App screens (`/search`, `/shorts`, `/for-you`, `/profile`) | Static previews with sample data, no logic |
 | Feedback panel | Works through our Firebase project once the setup below is done |
 | Subtitle database, speech to text, matching, accounts, suggestions | Not started |
 
@@ -62,9 +61,7 @@ The bottom menu has three places. The profile is reached from the icon in the to
 | Find a movie | `/search` | Search by voice, video or text, plus recent searches |
 | Shorts | `/shorts` | A feed of short movie clips to swipe through, with like, save and share |
 | For you | `/for-you` | One virtual-scrolled list of suggested movies (thumb, name, short description, a Watch button that turns into thumbs up and two thumbs up reactions) |
-| Results | `/results` | The ranked list for one search (opened from search, not in the menu) |
-| Profile | `/profile` | Account card, counters, and the language and theme settings |
-| Sign in, Create account | `/sign-in`, `/sign-up` | Account forms, language and theme settings |
+| Profile | `/profile` | Account card with Google sign-in, counters, and the language and theme settings |
 
 How the areas connect:
 
@@ -124,7 +121,7 @@ npm run build      # production prerender plus the SEO files
 src/app/
   layouts/topbar    logo, current page name, profile icon (sticky)
   layouts/footer    pinned rounded menu on every page; full footer on the landing page only
-  pages/            landing, search, results, shorts, for-you, profile, auth, not-found
+  pages/            landing, search, shorts, for-you, profile, not-found
   shared/           settings card (language and theme), sample movie data
 src/i18n/           shared translations
 src/i18n/landing/   landing page translations

@@ -2,26 +2,11 @@ import { Route, Routes } from '@angular/router';
 import { buildRouteMeta } from '@wawjs/ngx-default';
 import { companyProfile } from './feature/company/company.data';
 
-const loadAuth = () => import('./pages/auth/auth.component').then((m) => m.AuthComponent);
-
 /** Keep translated top-bar labels independent of search and share titles. */
 const pageRoute = (path: string, page: string, loadComponent: Route['loadComponent']) => ({
 	path,
 	data: { page, meta: buildRouteMeta(companyProfile, `/${path}`) },
 	loadComponent,
-});
-
-const authRoute = (path: string, mode: 'sign-in' | 'sign-up', page: string) => ({
-	path,
-	data: {
-		page,
-		meta: {
-			...buildRouteMeta(companyProfile, `/${path}`),
-			robots: 'noindex, follow',
-		},
-		mode,
-	},
-	loadComponent: loadAuth,
 });
 
 const notFoundRoute = {
@@ -55,20 +40,32 @@ export const routes: Routes = [
 	pageRoute('search', 'Find a movie', () =>
 		import('./pages/search/search.component').then((m) => m.SearchComponent),
 	),
-	pageRoute('results', 'Results', () =>
-		import('./pages/results/results.component').then((m) => m.ResultsComponent),
-	),
 	pageRoute('shorts', 'Shorts', () =>
 		import('./pages/shorts/shorts.component').then((m) => m.ShortsComponent),
 	),
 	pageRoute('for-you', 'For you', () =>
 		import('./pages/for-you/for-you.component').then((m) => m.ForYouComponent),
 	),
+	...(['movie', 'tv'] as const).map((type) => ({
+		path: `${type}/:id`,
+		data: {
+			page: type === 'movie' ? 'Movie' : 'TV series',
+			type,
+			meta: { ...buildRouteMeta(companyProfile, '/movie'), robots: 'noindex, follow' },
+		},
+		loadComponent: () => import('./pages/movie/movie.component').then((m) => m.MovieComponent),
+	})),
+	{
+		path: 'person/:id',
+		data: {
+			page: 'Actor',
+			meta: { ...buildRouteMeta(companyProfile, '/person'), robots: 'noindex, follow' },
+		},
+		loadComponent: () => import('./pages/person/person.component').then((m) => m.PersonComponent),
+	},
 	pageRoute('profile', 'Profile', () =>
 		import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
 	),
-	authRoute('sign-in', 'sign-in', 'Sign in'),
-	authRoute('sign-up', 'sign-up', 'Create account'),
 	// Prerendered to 404/index.html; the deploy workflow publishes it as 404.html for GitHub Pages.
 	{ path: '404', ...notFoundRoute },
 	// Unknown URLs reached inside the app (for example a broken link) show the same page.

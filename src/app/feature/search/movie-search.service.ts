@@ -22,6 +22,9 @@ export interface MovieMatch {
 	poster: string;
 	overview: string;
 	rating: number | null;
+	/** TMDB id and type, for the movie page; 0 when TMDB has no match. */
+	tmdbId: number;
+	tmdbType: 'movie' | 'tv';
 }
 
 export type SearchFailure = 'no-key' | 'bad-key' | 'limit' | 'common' | 'network';
@@ -56,9 +59,11 @@ interface IdentifyRow {
 interface TmdbFound {
 	movie_results?: TmdbItem[];
 	tv_results?: TmdbItem[];
+	tv_episode_results?: { show_id: number }[];
 }
 
 interface TmdbItem {
+	id: number;
 	poster_path: string | null;
 	overview: string;
 	vote_average: number;
@@ -175,6 +180,8 @@ export class MovieSearchService {
 			poster: '',
 			overview: '',
 			rating: null,
+			tmdbId: 0,
+			tmdbType: row.season == null ? 'movie' : 'tv',
 		};
 	}
 
@@ -196,7 +203,10 @@ export class MovieSearchService {
 			}
 
 			const found = (await response.json()) as TmdbFound;
-			const item = found.movie_results?.[0] ?? found.tv_results?.[0];
+			const movie = found.movie_results?.[0];
+			// An episode hit is found under tv_episode_results; the show is what the page opens.
+			const show = found.tv_results?.[0] ?? (found.tv_episode_results?.[0] && { id: found.tv_episode_results[0].show_id, poster_path: null, overview: '', vote_average: 0 });
+			const item = movie ?? show;
 
 			if (!item) {
 				return match;
@@ -207,6 +217,8 @@ export class MovieSearchService {
 				poster: item.poster_path ? TMDB_IMAGES + item.poster_path : '',
 				overview: item.overview,
 				rating: item.vote_average ? Math.round(item.vote_average * 10) / 10 : null,
+				tmdbId: item.id,
+				tmdbType: movie ? 'movie' : 'tv',
 			};
 		} catch {
 			return match;

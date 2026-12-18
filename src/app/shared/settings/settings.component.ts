@@ -5,7 +5,7 @@ import { ThemeService } from '@wawjs/ngx-ui';
 import type { Language } from '@wawjs/ngx-translate';
 import type { AppLanguage } from '../../../environments/environment.prod';
 
-/** Language and theme controls. They live on the sign in, sign up and profile pages, not in the topbar. */
+/** Language and theme controls. They live on the profile page, not in the topbar. */
 @Component({
 	selector: 'app-settings',
 	imports: [NgOptimizedImage, TranslateDirective],

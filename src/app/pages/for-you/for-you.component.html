@@ -2,68 +2,17 @@
 	<ul class="mx-auto max-w-[var(--container)] px-4 sm:px-6">
 		<li
 			*cdkVirtualFor="let movie of movies; trackBy: trackTitle"
-			class="grid h-[120px] grid-cols-[auto_1fr] items-center gap-x-4 border-b border-[var(--c-border)] sm:grid-cols-[auto_1fr_auto]"
+			app-movie-row
+			[title]="movie.title"
+			[link]="['/movie', movie.tmdbId]"
+			[poster]="movie.poster"
+			[tone]="movie.tone"
+			[description]="movie.description"
 		>
-			<span
-				[class]="'poster poster--' + movie.tone + ' row-span-2 aspect-[2/3] h-[88px] overflow-hidden sm:row-span-1'"
-				aria-hidden="true"
-			>
-				@if (movie.poster) {
-					<img class="size-full object-cover" [src]="movie.poster" alt="" loading="lazy" />
-				}
+			<span meta>
+				{{ movie.year }} ·
+				<span [translate]="movie.genre">{{ movie.genre }}</span>
 			</span>
-			<div class="min-w-0">
-				<h2 class="truncate text-base font-semibold text-[var(--c-text-strong)]">{{ movie.title }}</h2>
-				<p class="truncate text-xs text-[var(--c-text-muted)]">
-					{{ movie.year }} ·
-					<span [translate]="movie.genre">{{ movie.genre }}</span>
-				</p>
-				<p class="mt-1 line-clamp-1 text-sm leading-5 text-[var(--c-text)] sm:line-clamp-2">
-					{{ movie.description }}
-				</p>
-			</div>
-			<div class="col-start-2 mt-2 flex items-center gap-2 sm:col-start-3 sm:mt-0">
-				@if (watched().has(movie.title)) {
-					<button
-						class="theme-interactive theme-focus inline-flex h-11 min-w-11 items-center justify-center rounded-full border border-[var(--c-border)] px-3 hover:bg-[var(--c-bg-tertiary)]"
-						[class]="reactions()[movie.title] === 'like' ? 'text-[var(--c-primary)] border-[var(--c-primary)]' : 'text-[var(--c-text-muted)]'"
-						[attr.aria-pressed]="reactions()[movie.title] === 'like'"
-						aria-label="Like"
-						(click)="react(movie.title, 'like')"
-						type="button"
-					>
-						<svg class="size-6" viewBox="0 0 24 24" [attr.fill]="reactions()[movie.title] === 'like' ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<path d="M7 10v12" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
-						</svg>
-					</button>
-					<button
-						class="theme-interactive theme-focus inline-flex h-11 min-w-11 items-center justify-center rounded-full border border-[var(--c-border)] px-3 hover:bg-[var(--c-bg-tertiary)]"
-						[class]="reactions()[movie.title] === 'super' ? 'text-[var(--c-primary)] border-[var(--c-primary)]' : 'text-[var(--c-text-muted)]'"
-						[attr.aria-pressed]="reactions()[movie.title] === 'super'"
-						aria-label="Love this"
-						(click)="react(movie.title, 'super')"
-						type="button"
-					>
-						<svg class="h-6 w-9" viewBox="0 0 38 26" [attr.fill]="reactions()[movie.title] === 'super' ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<g transform="translate(0 3) scale(0.82)">
-								<path d="M7 10v12" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
-							</g>
-							<g transform="translate(15 0) scale(0.95)">
-								<path d="M7 10v12" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
-							</g>
-						</svg>
-					</button>
-				} @else {
-					<button
-						class="theme-interactive theme-focus inline-flex h-11 items-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
-						(click)="watch(movie.title)"
-						type="button"
-						translate
-					>
-						Watch
-					</button>
-				}
-			</div>
 		</li>
 	</ul>
 </cdk-virtual-scroll-viewport>

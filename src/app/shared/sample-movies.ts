@@ -28,6 +28,8 @@ export function sampleMovies(...titles: string[]): SampleMovie[] {
 
 export interface CatalogMovie {
 	title: string;
+	/** TMDB movie id, for the movie page. */
+	tmdbId: number;
 	/** TMDB poster URL (w185). The gradient `tone` shows until it loads. */
 	poster: string;
 	/** One or two sentences; the row clips it with an ellipsis when it does not fit. */
@@ -173,11 +175,70 @@ const POSTERS: Record<string, string> = {
 	'Stalker': '/1qhOyf5C4s9ZdvY8d5JDx9DFMeT.jpg',
 };
 
+/** TMDB movie ids, found once through the TMDB search API. */
+const TMDB_IDS: Record<string, number> = {
+	'Interstellar': 157336,
+	'Arrival': 329865,
+	'Moon': 17431,
+	'Sunshine': 1272,
+	'Gravity': 49047,
+	'Contact': 686,
+	'Blade Runner 2049': 335984,
+	'Ex Machina': 264660,
+	'The Martian': 286217,
+	'Annihilation': 300668,
+	'Prisoners': 146233,
+	'Whiplash': 244786,
+	'Dune': 438631,
+	'Her': 152601,
+	'Solaris': 593,
+	'Gattaca': 782,
+	'Memento': 77,
+	'Oldboy': 670,
+	'Parasite': 496243,
+	'Nightcrawler': 242582,
+	'Sicario': 273481,
+	'The Prestige': 1124,
+	'Inception': 27205,
+	'Looper': 59967,
+	'Minority Report': 180,
+	'Children of Men': 9693,
+	'District 9': 17654,
+	'Edge of Tomorrow': 137113,
+	'Source Code': 45612,
+	'Primer': 14337,
+	'Coherence': 220289,
+	'Under the Skin': 97370,
+	'A Quiet Place': 447332,
+	'Gone Girl': 210577,
+	'Zodiac': 1949,
+	'Se7en': 807,
+	'Fargo': 275,
+	'There Will Be Blood': 7345,
+	'Birdman': 194662,
+	'The Social Network': 37799,
+	'Black Swan': 44214,
+	'Shutter Island': 11324,
+	'The Illusionist': 1491,
+	'Tenet': 577922,
+	'Oblivion': 75612,
+	'Passengers': 274870,
+	'Elysium': 68724,
+	'Ad Astra': 419704,
+	'Europa Report': 174772,
+	'Pitch Black': 2787,
+	'Alien': 348,
+	'The Thing': 1091,
+	'Blade Runner': 78,
+	'Stalker': 1398,
+};
+
 const TONES: PosterTone[] = ['a', 'b', 'c', 'd'];
 
 /** A longer static list for the For you feed, repeated with new years so scrolling stays long. */
 export const SAMPLE_CATALOG: CatalogMovie[] = CATALOG.map(([title, year, genre], index) => ({
 	title,
+	tmdbId: TMDB_IDS[title] ?? 0,
 	poster: POSTERS[title] ? 'https://image.tmdb.org/t/p/w185' + POSTERS[title] : '',
 	description: DESCRIPTIONS[title] ?? '',
 	year,

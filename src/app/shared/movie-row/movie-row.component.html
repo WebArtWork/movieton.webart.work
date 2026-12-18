@@ -1,0 +1,37 @@
+<span
+	[class]="'poster poster--' + tone() + ' row-span-2 aspect-[2/3] h-[88px] overflow-hidden sm:row-span-1'"
+	aria-hidden="true"
+>
+	@if (poster()) {
+		<img class="size-full object-cover" [src]="poster()" alt="" loading="lazy" />
+	}
+</span>
+<div class="min-w-0">
+	<h2 class="truncate text-base font-semibold text-[var(--c-text-strong)]">
+		@if (link(); as to) {
+			<!-- The link stretches over the whole row, so a click anywhere on it opens the movie. -->
+			<a
+				class="theme-focus rounded outline-none after:absolute after:inset-0 after:content-['']"
+				[routerLink]="to"
+				[state]="linkState()"
+				>{{ title() }}</a
+			>
+		} @else {
+			{{ title() }}
+		}
+	</h2>
+	<p class="truncate text-xs text-[var(--c-text-muted)]">
+		<ng-content select="[meta]" />
+	</p>
+	<ng-content />
+	@if (description()) {
+		<p
+			class="mt-1 line-clamp-1 text-sm leading-5 text-[var(--c-text)] sm:line-clamp-2"
+			[class.max-sm:hidden]="descriptionFromSm()"
+		>
+			{{ description() }}
+		</p>
+	}
+</div>
+<!-- Sits above the stretched link, so Watch and the reactions never open the movie. -->
+<app-reactions class="relative z-10 col-start-2 mt-2 sm:col-start-3 sm:mt-0" [title]="title()" />
