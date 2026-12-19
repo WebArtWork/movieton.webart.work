@@ -35,7 +35,7 @@ export class LandingComponent {
 		},
 		{
 			name: 'Alina',
-			photo: 'team/alina.png',
+			photo: 'team/alina-v2.png',
 			role: 'Co-founder · Product and Operations',
 			responsibilities: [
 				'Business analysis and requirements',
