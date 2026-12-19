@@ -27,7 +27,7 @@ const VIDEOS: Record<string, string> = {
 @Component({
 	imports: [TranslateDirective],
 	templateUrl: './shorts.component.html',
-	host: { class: 'fixed inset-x-0 bottom-0 top-[var(--topbar-h,4.25rem)] z-30 block bg-black' },
+	host: { class: 'fixed inset-x-0 bottom-0 top-[var(--topbar-h,4.25rem)] z-30 block bg-[var(--c-bg-primary)]' },
 })
 export class ShortsComponent {
 	private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);

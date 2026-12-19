@@ -34,7 +34,8 @@ export class CompanySeoService {
 			.pipe(filter((event) => event instanceof NavigationEnd))
 			.subscribe(() => {
 				const path = this._router.routerState.snapshot.root.firstChild?.routeConfig?.path;
-				const pageSeo = companyProfile.pageSeo[`/${path === '**' ? '404' : (path ?? '')}`];
+				const page = path === '**' ? '404' : (path?.split('/:')[0] ?? '');
+				const pageSeo = companyProfile.pageSeo[`/${page}`];
 				const alt = pageSeo?.imageAlt ?? seo.imageAlt;
 
 				if (alt) {

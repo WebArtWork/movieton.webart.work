@@ -41,14 +41,14 @@
 		<figure class="showcase mx-auto grid w-full min-w-0 max-w-[40rem] justify-items-center gap-4 px-4 py-6 sm:p-8">
 			<figcaption class="text-sm font-medium text-white/80" translate>Illustrative example</figcaption>
 			<div class="search-preview w-full max-w-sm p-4 sm:p-5">
-				<p class="flex items-center gap-3 text-sm leading-relaxed text-white">
+				<p class="flex items-center gap-3 text-sm leading-relaxed text-[var(--c-text-strong)]">
 					<span class="material-symbols-outlined preview-mic shrink-0" aria-hidden="true">mic</span>
 					<span translate>A dad leaves his daughter and flies through a wormhole</span>
 				</p>
-				<p class="mb-2 mt-5 text-sm font-semibold text-white/80" translate>Best matches</p>
+				<p class="mb-2 mt-5 text-sm font-semibold text-[var(--c-text-muted)]" translate>Best matches</p>
 				<ol class="grid gap-2">
 					@for (match of matches; track match) {
-						<li class="preview-result flex min-h-12 items-center px-3 py-2 text-sm text-white">
+						<li class="preview-result flex min-h-12 items-center px-3 py-2 text-sm text-[var(--c-text-strong)]">
 							<span [translate]="match">{{ match }}</span>
 						</li>
 					}
@@ -94,9 +94,9 @@
 					<span
 						class="flex size-12 items-center justify-center rounded-2xl bg-[var(--c-accent-soft)] text-[var(--c-accent)]"
 					>
-						<span class="material-symbols-outlined text-[26px]" aria-hidden="true">{{ step.icon }}</span>
+						<span class="material-symbols-outlined text-2xl" aria-hidden="true">{{ step.icon }}</span>
 					</span>
-					<h3 class="mt-5 text-lg font-semibold text-[var(--c-text-strong)]" [translate]="step.title">
+					<h3 class="mt-5 text-lg font-semibold text-[var(--c-text-strong)] lg:min-h-14" [translate]="step.title">
 						{{ step.title }}
 					</h3>
 					<p class="mt-2 text-sm leading-7 text-[var(--c-text)]" [translate]="step.text">{{ step.text }}</p>
@@ -129,9 +129,9 @@
 					<span
 						class="flex size-12 items-center justify-center rounded-2xl bg-[var(--c-primary)] text-[var(--c-on-primary)]"
 					>
-						<span class="material-symbols-outlined text-[26px]" aria-hidden="true">{{ feature.icon }}</span>
+						<span class="material-symbols-outlined text-2xl" aria-hidden="true">{{ feature.icon }}</span>
 					</span>
-					<h3 class="mt-5 text-lg font-semibold text-[var(--c-text-strong)]" [translate]="feature.title">
+					<h3 class="mt-5 text-lg font-semibold text-[var(--c-text-strong)] lg:min-h-14" [translate]="feature.title">
 						{{ feature.title }}
 					</h3>
 					<p class="mt-2 text-sm leading-7 text-[var(--c-text)]" [translate]="feature.text">
@@ -166,9 +166,9 @@
 					<span
 						class="flex size-12 items-center justify-center rounded-2xl bg-[var(--c-accent-soft)] text-[var(--c-accent)]"
 					>
-						<span class="material-symbols-outlined text-[26px]" aria-hidden="true">{{ area.icon }}</span>
+						<span class="material-symbols-outlined text-2xl" aria-hidden="true">{{ area.icon }}</span>
 					</span>
-					<h3 class="mt-5 text-lg font-semibold text-[var(--c-text-strong)]" [translate]="area.title">
+					<h3 class="mt-5 text-lg font-semibold text-[var(--c-text-strong)] lg:min-h-14" [translate]="area.title">
 						{{ area.title }}
 					</h3>
 					<p class="mt-2 text-sm leading-7 text-[var(--c-text)]" [translate]="area.text">{{ area.text }}</p>
@@ -247,7 +247,7 @@
 			<ul class="mt-6 grid gap-3">
 				@for (point of reelPoints; track point) {
 					<li class="flex items-start gap-3 text-base text-[var(--c-text-strong)]">
-						<span class="material-symbols-outlined mt-0.5 text-[22px] text-[var(--c-accent)]" aria-hidden="true">check_circle</span>
+						<span class="material-symbols-outlined mt-0.5 text-xl text-[var(--c-accent)]" aria-hidden="true">check_circle</span>
 						<span [translate]="point">{{ point }}</span>
 					</li>
 				}
@@ -272,7 +272,7 @@
 			</p>
 		</div>
 		<div
-			class="rounded-[calc(var(--radius-card)*2)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 shadow-[var(--shadow-md)]"
+			class="rounded-[calc(var(--radius-card)*2)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6"
 			aria-hidden="true"
 		>
 			<p class="inline-flex items-center gap-2 text-sm font-medium text-[var(--c-text)]">

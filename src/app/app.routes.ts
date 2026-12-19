@@ -51,7 +51,7 @@ export const routes: Routes = [
 		data: {
 			page: type === 'movie' ? 'Movie' : 'TV series',
 			type,
-			meta: { ...buildRouteMeta(companyProfile, '/movie'), robots: 'noindex, follow' },
+			meta: { ...buildRouteMeta(companyProfile, `/${type}`), robots: 'noindex, follow' },
 		},
 		loadComponent: () => import('./pages/movie/movie.component').then((m) => m.MovieComponent),
 	})),
@@ -61,7 +61,8 @@ export const routes: Routes = [
 			page: 'Actor',
 			meta: { ...buildRouteMeta(companyProfile, '/person'), robots: 'noindex, follow' },
 		},
-		loadComponent: () => import('./pages/person/person.component').then((m) => m.PersonComponent),
+		loadComponent: () =>
+			import('./pages/person/person.component').then((m) => m.PersonComponent),
 	},
 	pageRoute('profile', 'Profile', () =>
 		import('./pages/profile/profile.component').then((m) => m.ProfileComponent),

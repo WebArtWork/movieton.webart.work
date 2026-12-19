@@ -14,7 +14,7 @@
 		</div>
 	</div>
 } @else {
-	<section class="mx-auto flex max-w-[var(--container)] flex-col gap-6 px-4 pb-24 pt-8 sm:px-6">
+	<section class="mx-auto flex max-w-2xl flex-col gap-8 px-4 pb-40 pt-10 sm:px-6 sm:pt-16">
 		<ng-container [ngTemplateOutlet]="content" />
 	</section>
 }
@@ -100,11 +100,14 @@
 			}
 		</div>
 	} @else {
-		<div>
+		<div class="search-intro grid justify-items-center gap-4 rounded-[calc(var(--radius-card)*2)] px-4 py-8 text-center sm:py-12">
+			<div class="search-emblem" aria-hidden="true">
+				<span class="material-symbols-outlined">graphic_eq</span>
+			</div>
 			<h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-4xl" translate>
 				What do you remember?
 			</h1>
-			<p class="mt-2 text-sm leading-6 text-[var(--c-text-muted)]" translate>
+			<p class="max-w-md text-sm leading-6 text-[var(--c-text)]" translate>
 				One line searches by quote. Put each line on its own row to compare several lines.
 			</p>
 		</div>
@@ -138,7 +141,7 @@
 				</ul>
 			</div>
 		} @else {
-			<p class="text-sm leading-7 text-[var(--c-text)]" translate>Your recent searches will show here.</p>
+			<p class="text-center text-sm leading-7 text-[var(--c-text-muted)]" translate>Your recent searches will show here.</p>
 		}
 	}
 </ng-template>
@@ -152,13 +155,13 @@
 
 <ng-template #messageBar>
 	<form
-		class="pointer-events-auto mx-auto flex w-full max-w-2xl items-end gap-1 rounded-[1.75rem] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-1.5 shadow-[var(--shadow-md)]"
+		class="theme-composer pointer-events-auto mx-auto flex w-full max-w-2xl items-end gap-1 rounded-[1.75rem] border border-[var(--c-border)] p-1.5"
 		(submit)="$event.preventDefault(); find()"
 	>
 		@if (voiceSupported()) {
 			<button
 				class="theme-interactive theme-focus inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-[var(--c-bg-tertiary)]"
-				[class]="listening() ? 'animate-pulse bg-[var(--c-accent-soft)] text-[var(--c-primary)]' : 'text-[var(--c-text-strong)]'"
+				[class]="listening() ? 'animate-pulse bg-[var(--c-accent-soft)] text-[var(--c-accent)]' : 'text-[var(--c-text-strong)]'"
 				[attr.aria-pressed]="listening()"
 				[attr.aria-label]="listening() ? 'Stop listening' : 'Search by voice'"
 				(click)="toggleListening()"

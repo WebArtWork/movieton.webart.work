@@ -5,16 +5,15 @@
 
 .hero {
 	border-bottom: 1px solid var(--c-border);
-	background: radial-gradient(40rem 24rem at 92% 50%, var(--c-accent-soft), transparent),
-		var(--c-bg-primary);
+	background: radial-gradient(40rem 24rem at 92% 40%, var(--c-accent-soft), transparent);
 }
 
 .showcase {
 	align-content: center;
-	border: 1px solid #383146;
+	border: 1px solid #55435b;
 	border-radius: calc(var(--radius-card) * 2);
-	background: linear-gradient(rgb(13 15 26 / 38%), rgb(13 15 26 / 62%)),
-		url('/movieton-cinema.jpg') center / cover, #151827;
+	background: linear-gradient(rgb(40 19 47 / 50%), rgb(15 11 18 / 62%)),
+		url('/movieton-cinema.jpg') center / cover, #211727;
 }
 
 .action-label {
@@ -22,9 +21,9 @@
 }
 
 .search-preview {
-	border: 1px solid #3d3d52;
-	border-radius: calc(var(--radius-card) * 1.4);
-	background: #151827;
+	border: 1px solid var(--c-border);
+	border-radius: calc(var(--radius-card) * 2);
+	background: var(--c-bg-secondary);
 }
 
 .preview-mic {
@@ -32,19 +31,19 @@
 	width: 2.5rem;
 	height: 2.5rem;
 	place-items: center;
-	border-radius: var(--radius-btn);
+	border-radius: var(--radius);
 	background: var(--c-primary);
 	color: var(--c-on-primary);
 }
 
 .preview-result {
-	border: 1px solid #38374b;
-	border-radius: var(--radius-btn);
-	background: #202337;
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius);
+	background: var(--c-bg-primary);
 
 	&:first-child {
-		border-color: #a67512;
-		background: #342a1a;
+		border-color: var(--c-accent);
+		background: var(--c-accent-soft);
 	}
 }
 
@@ -53,18 +52,18 @@
 	display: inline-block;
 	flex-shrink: 0;
 	border-radius: 0.6rem;
-	background: linear-gradient(160deg, #6a4df0, #1b1f4a);
+	background: linear-gradient(155deg, #a495e1, #432d64 72%, #261931);
 
 	&--a {
-		background: linear-gradient(160deg, #ffb400, #7a2e0e);
+		background: linear-gradient(155deg, #d9adcc, #79496a 70%, #422d40);
 	}
 
 	&--b {
-		background: linear-gradient(160deg, #3dd6c6, #14305a);
+		background: linear-gradient(155deg, #91aebd, #47607c 70%, #283747);
 	}
 
 	&--c {
-		background: linear-gradient(160deg, #ff6b8b, #3b1d5e);
+		background: linear-gradient(155deg, #e7b3b4, #885880 72%, #4c315d);
 	}
 }
 
@@ -76,11 +75,8 @@
 	aspect-ratio: 9 / 18.5;
 	padding: 0.55rem;
 	border-radius: 2.6rem;
-	background: #1c2034;
-	box-shadow:
-		0 0 0 1px rgba(255, 255, 255, 0.08),
-		0 30px 60px -20px rgba(8, 10, 30, 0.6),
-		0 0 80px -10px rgba(106, 77, 240, 0.35);
+	background: #33263a;
+	border: 1px solid #53435a;
 
 	&--small {
 		width: 15rem;
@@ -95,7 +91,7 @@
 		height: 1.2rem;
 		transform: translateX(-50%);
 		border-radius: 999px;
-		background: #05060d;
+		background: #0f0b12;
 	}
 
 	&__screen {
@@ -105,9 +101,9 @@
 		gap: 0.75rem;
 		overflow: hidden;
 		border-radius: 2.1rem;
-		background: linear-gradient(180deg, #121531, #0a0c19);
+		background: linear-gradient(180deg, #2c1e36, #0f0b12);
 		padding: 3rem 1.1rem 1.1rem;
-		color: #c3c7de;
+		color: #dfd3e4;
 	}
 
 }
@@ -117,8 +113,8 @@
 	position: relative;
 	padding: 0;
 	background:
-		radial-gradient(70% 50% at 50% 30%, rgba(255, 180, 0, 0.35), transparent 70%),
-		linear-gradient(170deg, #2a2468, #0b0d1c 70%);
+		radial-gradient(70% 50% at 50% 30%, rgba(229, 165, 213, 0.4), transparent 70%),
+		linear-gradient(170deg, #71466c, #17101e 70%);
 
 	&__tag {
 		position: absolute;
@@ -139,7 +135,7 @@
 		display: grid;
 		gap: 1.1rem;
 		color: #fff;
-		font-size: 1.6rem;
+		font-size: 1.5rem;
 
 		span {
 			font-size: inherit;
@@ -164,7 +160,7 @@
 
 	&__meta {
 		font-size: 0.75rem;
-		color: #aeb3cf;
+		color: #d2bfd8;
 	}
 
 	&__progress {
@@ -179,7 +175,7 @@
 			width: 42%;
 			height: 100%;
 			border-radius: inherit;
-			background: #ffb400;
+			background: #d6b5fa;
 		}
 	}
 }
@@ -208,8 +204,11 @@
 }
 
 .cta {
+	--c-primary: #e5d3f4;
+	--c-on-primary: #251630;
+	--c-primary-hover: #f0e1fb;
 	background:
-		radial-gradient(40rem 20rem at 85% 0%, rgba(255, 180, 0, 0.3), transparent 70%),
-		radial-gradient(40rem 22rem at 0% 100%, rgba(139, 115, 255, 0.45), transparent 70%),
-		#141840;
+		radial-gradient(40rem 20rem at 85% 0%, rgba(200, 112, 175, 0.26), transparent 70%),
+		radial-gradient(40rem 22rem at 0% 100%, rgba(128, 90, 181, 0.32), transparent 70%),
+		#24172c;
 }

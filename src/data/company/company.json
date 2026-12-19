@@ -9,50 +9,56 @@
 		"description": "Remember a line but can’t name the movie? Movieton looks for matches in movie and TV subtitles using dialogue you type or say.",
 		"image": "/seo/home.jpg",
 		"twitterCard": "summary_large_image",
-		"imageAlt": "An amber projector beam lights a rainy scene on a cinema screen."
+		"imageAlt": "A cinema projector casts lilac light toward a single luminous film frame."
 	},
 	"pageSeo": {
 		"/search": {
 			"title": "Movie Quote Search by Voice or Text",
 			"description": "Type a movie quote or say a line in a supported browser. Find possible film and TV matches, with subtitle timestamps when available.",
 			"image": "/seo/search.jpg",
-			"imageAlt": "A vintage microphone beside an amber waveform and a strip of film."
+			"imageAlt": "A studio microphone beside a lavender audio waveform and translucent film."
 		},
 		"/shorts": {
 			"title": "Shorts Feed Preview",
 			"description": "Browse Movieton’s vertical feed of sample clips. Try the controls to like or bookmark a clip and turn sound on or off.",
 			"image": "/seo/shorts.jpg",
-			"imageAlt": "A vertical filmstrip with a play symbol on its middle frame."
+			"imageAlt": "A stack of vertical film frames with a play symbol on the center frame."
 		},
 		"/for-you": {
 			"title": "Movie Recommendations",
 			"description": "Explore sample movie recommendations inspired by films you might like or save, including sci-fi picks such as Arrival, Moon, and Gravity.",
 			"image": "/seo/for-you.jpg",
-			"imageAlt": "A projector illuminates three film frames showing different landscapes."
+			"imageAlt": "Three illuminated cinema cards feature different fictional landscapes."
 		},
 		"/movie": {
 			"title": "Movie Details",
 			"description": "Cast, trailer, where to watch and similar titles for a movie or show on Movieton.",
-			"image": "/seo/search.jpg",
-			"imageAlt": "A vintage microphone beside an amber waveform and a strip of film."
+			"image": "/seo/movie.jpg",
+			"imageAlt": "A cinematic film poster with a reel and a glass play symbol."
 		},
 		"/person": {
 			"title": "Actor Profile",
 			"description": "Biography, best known roles and the full filmography of an actor on Movieton.",
-			"image": "/seo/search.jpg",
-			"imageAlt": "A vintage microphone beside an amber waveform and a strip of film."
+			"image": "/seo/person.jpg",
+			"imageAlt": "An anonymous actor silhouette under a lavender cinema spotlight."
 		},
 		"/profile": {
 			"title": "Account Profile",
 			"description": "View your Movieton profile or continue with Google from the guest screen. Settings let you choose your language and theme.",
 			"image": "/seo/profile.jpg",
-			"imageAlt": "A generic portrait silhouette framed by an amber circle."
+			"imageAlt": "An anonymous portrait silhouette within a circular pearl and lilac glass frame."
 		},
 		"/404": {
 			"title": "Page Not Found",
 			"description": "The Movieton page you were looking for may have moved. Visit the home page to find your way back.",
 			"image": "/seo/404.jpg",
-			"imageAlt": "A projector casts light through an empty frame on a strip of film."
+			"imageAlt": "A glowing empty film frame with a break in the filmstrip."
+		},
+		"/tv": {
+			"title": "TV Series Details",
+			"description": "Cast, episodes, where to watch and similar shows on Movieton.",
+			"image": "/seo/tv.jpg",
+			"imageAlt": "A sequence of three widescreen film frames illuminated in lilac."
 		}
 	},
 	"siteUrl": "https://movieton.webart.work",

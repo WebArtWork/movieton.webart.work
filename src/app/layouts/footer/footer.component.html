@@ -5,18 +5,18 @@
 	<div class="pointer-events-none fixed inset-x-0 bottom-3 z-40 px-3 sm:bottom-4">
 		<nav class="pointer-events-auto" aria-label="Pages">
 			<ul
-				class="mx-auto grid w-full max-w-md grid-cols-3 gap-1 rounded-[2rem] border border-[var(--c-border)] bg-[var(--c-bg-primary)]/90 p-1.5 shadow-[var(--shadow-md)] backdrop-blur"
+				class="theme-dock mx-auto grid w-full max-w-md grid-cols-3 gap-1 rounded-[2rem] border border-[var(--c-border)] p-1.5"
 			>
 				@for (page of pages; track page.path) {
 					<li>
 						<a
-							class="theme-interactive theme-focus flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[1.5rem] px-1 text-center text-[0.7rem] font-medium leading-tight text-[var(--c-text)] hover:bg-[var(--c-bg-tertiary)] hover:text-[var(--c-text-strong)] sm:flex-row sm:gap-2 sm:text-sm"
+							class="theme-interactive theme-focus flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.5rem] px-1 text-center text-xs font-medium leading-none text-[var(--c-text)] hover:bg-[var(--c-bg-tertiary)] hover:text-[var(--c-text-strong)]"
 							[routerLink]="page.path"
-							routerLinkActive="bg-[var(--c-primary)] !text-[var(--c-on-primary)] hover:!bg-[var(--c-primary)]"
+							routerLinkActive="nav-active"
 							[routerLinkActiveOptions]="{ exact: true }"
 							ariaCurrentWhenActive="page"
 						>
-							<span class="material-symbols-outlined text-[22px]" aria-hidden="true">{{
+							<span class="material-symbols-outlined text-xl" aria-hidden="true">{{
 								page.icon
 							}}</span>
 							<span [translate]="page.label">{{ page.label }}</span>
