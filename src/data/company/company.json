@@ -50,14 +50,14 @@
 		},
 		"/chat/denys": {
 			"title": "Chat with Denys",
-			"description": "Ask about Movieton's technology, movie search, integrations, and AI in Denys's founder chat. Get AI-powered replies and team assistance.",
+			"description": "Ask about Movieton's technology, movie quote search, integrations, and development. Share questions and feedback in Denys's founder chat.",
 			"image": "/seo/chat-denys.jpg",
 			"imageAlt": "Denys, Movieton's technology co-founder, in a cinematic plum and lavender chat preview.",
 			"robots": "noindex, nofollow"
 		},
 		"/chat/alina": {
 			"title": "Chat with Alina",
-			"description": "Ask about Movieton's product, design, testing, and support in Alina's founder chat. Get AI-powered replies and team assistance.",
+			"description": "Ask about Movieton's product, design, quality assurance, and support. Share questions and feedback in Alina's founder chat.",
 			"image": "/seo/chat-alina.jpg",
 			"imageAlt": "Alina, Movieton's product and operations co-founder, in a cinematic plum and lavender chat preview.",
 			"robots": "noindex, nofollow"
