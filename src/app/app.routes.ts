@@ -2,6 +2,7 @@ import { Route, Routes } from '@angular/router';
 import { buildRouteMeta } from '@wawjs/ngx-default';
 import { companyProfile } from './feature/company/company.data';
 import { adminGuard } from './feature/admin/admin.guard';
+import { INITIAL_AI_PROFILES } from './feature/chat/ai-profiles';
 
 /** Keep translated top-bar labels independent of search and share titles. */
 const pageRoute = (path: string, page: string, loadComponent: Route['loadComponent']) => ({
@@ -68,6 +69,15 @@ export const routes: Routes = [
 	pageRoute('profile', 'Profile', () =>
 		import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
 	),
+	...INITIAL_AI_PROFILES.map(({ id }) => ({
+		path: `chat/${id}`,
+		data: {
+			page: 'Chat',
+			profileId: id,
+			meta: { ...buildRouteMeta(companyProfile, `/chat/${id}`), robots: 'noindex, nofollow' },
+		},
+		loadComponent: () => import('./pages/chat/chat.component').then((m) => m.ChatComponent),
+	})),
 	{
 		path: 'chat/:profileId',
 		data: { page: 'Chat', meta: { title: 'Chat', robots: 'noindex, nofollow' } },

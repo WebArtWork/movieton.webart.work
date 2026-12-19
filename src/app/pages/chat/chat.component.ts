@@ -1,5 +1,5 @@
-import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { isPlatformBrowser, NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
+import { Component, computed, effect, inject, PLATFORM_ID, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
@@ -19,7 +19,8 @@ export class ChatComponent {
 	private readonly _language = inject(LanguageService);
 	private readonly _translate = inject(TranslateService);
 	private readonly _route = inject(ActivatedRoute);
-	private readonly _profileId = toSignal(this._route.paramMap.pipe(map((params) => params.get('profileId') || '')), { initialValue: '' });
+	private readonly _isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+	private readonly _profileId = toSignal(this._route.paramMap.pipe(map((params) => params.get('profileId') || this._route.snapshot.data['profileId'] || '')), { initialValue: '' });
 	private readonly _awaitingSend = signal<string | null>(null);
 	private readonly _savedReply = signal<ConversationMessage | null>(null);
 	private readonly _responding = new Set<string>();
@@ -75,6 +76,7 @@ export class ChatComponent {
 			this.loading.set(true);
 			this.failed.set(false);
 			this.replyFailed.set(false);
+			if (!this._isBrowser) return;
 			let disposed = false;
 			let timer: ReturnType<typeof setTimeout> | undefined;
 			const stops: (() => void)[] = [];

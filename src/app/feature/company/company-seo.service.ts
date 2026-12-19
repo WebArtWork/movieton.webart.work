@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { inject, Service } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
-import { buildAbsoluteUrl } from '@wawjs/ngx-default';
+import { buildAbsoluteUrl, buildCanonicalUrl } from '@wawjs/ngx-default';
 import { filter } from 'rxjs';
 import { companyProfile } from './company.data';
 
@@ -41,6 +41,10 @@ export class CompanySeoService {
 				if (alt) {
 					this._meta.updateTag({ property: 'og:image:alt', content: alt });
 					this._meta.updateTag({ name: 'twitter:image:alt', content: alt });
+				}
+				// Founder chats have public share previews even though conversation pages are noindex.
+				if (page.startsWith('chat/') && pageSeo?.image) {
+					this._meta.updateTag({ property: 'og:url', content: buildCanonicalUrl(companyProfile.siteUrl, `/${page}`) });
 				}
 			});
 	}
