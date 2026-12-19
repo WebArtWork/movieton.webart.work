@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
@@ -9,7 +10,7 @@ interface LandingItem {
 }
 
 @Component({
-	imports: [RouterLink, TranslateDirective],
+	imports: [NgOptimizedImage, RouterLink, TranslateDirective],
 	templateUrl: './landing.component.html',
 	styleUrl: './landing.component.scss',
 })
@@ -18,6 +19,33 @@ export class LandingComponent {
 	private readonly _languageService = inject(LanguageService);
 
 	protected readonly matches = ['Interstellar', 'Contact', 'Gravity'];
+
+	protected readonly founders = [
+		{
+			name: 'Denys',
+			photo: 'team/denys.png',
+			role: 'Co-founder · Technology',
+			responsibilities: [
+				'Software architecture and development',
+				'Search, data and API integrations',
+				'Infrastructure, DevOps and deployments',
+				'Security, privacy and system reliability',
+				'Performance and technical maintenance',
+			],
+		},
+		{
+			name: 'Alina',
+			photo: 'team/alina.png',
+			role: 'Co-founder · Product and Operations',
+			responsibilities: [
+				'Business analysis and requirements',
+				'Product strategy and user research',
+				'Quality assurance and release testing',
+				'Customer support and feedback',
+				'Marketing, partnerships and business operations',
+			],
+		},
+	];
 
 	protected readonly steps: LandingItem[] = [
 		{

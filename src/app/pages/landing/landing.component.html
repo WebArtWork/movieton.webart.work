@@ -355,3 +355,50 @@
 		</div>
 	</div>
 </section>
+
+<!-- Team -->
+<section id="team" class="border-t border-[var(--c-border)]" aria-labelledby="team-title">
+	<div class="mx-auto max-w-[var(--container)] px-4 py-16 sm:px-6 sm:py-24">
+		<h2
+			id="team-title"
+			class="text-3xl font-semibold leading-tight tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-4xl"
+			translate
+		>
+			The team behind Movieton
+		</h2>
+		<div class="mt-8 grid gap-4 md:grid-cols-2 md:gap-6">
+			@for (founder of founders; track founder.name) {
+				<article
+					class="rounded-[calc(var(--radius-card)*2)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 sm:p-8"
+				>
+					<div class="flex items-center gap-4">
+						<div
+							class="size-24 shrink-0 overflow-hidden rounded-full bg-[var(--c-accent-soft)] sm:size-28"
+						>
+							<img
+								class="size-full object-cover"
+								[ngSrc]="founder.photo"
+								width="112"
+								height="112"
+								alt=""
+							/>
+						</div>
+						<div class="min-w-0">
+							<h3 class="text-xl font-semibold text-[var(--c-text-strong)]" [translate]="founder.name">
+								{{ founder.name }}
+							</h3>
+							<p class="mt-1 text-sm text-[var(--c-text-muted)]" [translate]="founder.role">
+								{{ founder.role }}
+							</p>
+						</div>
+					</div>
+					<ul class="mt-6 grid list-disc gap-3 border-t border-[var(--c-border)] pl-5 pt-6 text-sm leading-6 text-[var(--c-text)] marker:text-[var(--c-accent)]">
+						@for (responsibility of founder.responsibilities; track responsibility) {
+							<li [translate]="responsibility">{{ responsibility }}</li>
+						}
+					</ul>
+				</article>
+			}
+		</div>
+	</div>
+</section>
