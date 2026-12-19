@@ -5,6 +5,9 @@ export const serverRoutes: ServerRoute[] = [
 	{ path: 'movie/:id', renderMode: RenderMode.Client },
 	{ path: 'tv/:id', renderMode: RenderMode.Client },
 	{ path: 'person/:id', renderMode: RenderMode.Client },
+	{ path: 'chat/:profileId', renderMode: RenderMode.Client },
+	{ path: 'admin', renderMode: RenderMode.Client },
+	{ path: 'admin/**', renderMode: RenderMode.Client },
 	{
 		path: '**',
 		renderMode: RenderMode.Prerender,

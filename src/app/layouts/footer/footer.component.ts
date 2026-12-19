@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 import { companyProfile } from '../../feature/company/company.data';
+import { ADMIN_NAVIGATION } from '../../feature/admin/admin-navigation';
 
 interface FooterPageLink {
 	label: string;
@@ -32,12 +33,21 @@ export class FooterComponent {
 	);
 	protected readonly company = companyProfile;
 	protected readonly currentYear = new Date().getFullYear();
+	protected readonly isAdminMode = toSignal(
+		this._router.events.pipe(
+			filter((event) => event instanceof NavigationEnd),
+			startWith(null),
+			map(() => this._router.url.split(/[/?#]/)[1] === 'admin'),
+		),
+		{ initialValue: false },
+	);
 	/** The page links shown as the rounded menu. */
-	protected readonly pages: FooterPageLink[] = [
+	private readonly _regularPages: FooterPageLink[] = [
 		{ label: 'For you', path: '/for-you', icon: 'auto_awesome' },
 		{ label: 'Shorts', path: '/shorts', icon: 'smart_display' },
 		{ label: 'Find a movie', path: '/search', icon: 'graphic_eq' },
 	];
+	protected readonly pages = computed(() => this.isAdminMode() ? ADMIN_NAVIGATION : this._regularPages);
 	protected readonly companyDescription = this._translateService.translate(
 		companyProfile.description,
 	);

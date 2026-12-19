@@ -1,6 +1,7 @@
 import { Route, Routes } from '@angular/router';
 import { buildRouteMeta } from '@wawjs/ngx-default';
 import { companyProfile } from './feature/company/company.data';
+import { adminGuard } from './feature/admin/admin.guard';
 
 /** Keep translated top-bar labels independent of search and share titles. */
 const pageRoute = (path: string, page: string, loadComponent: Route['loadComponent']) => ({
@@ -67,6 +68,25 @@ export const routes: Routes = [
 	pageRoute('profile', 'Profile', () =>
 		import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
 	),
+	{
+		path: 'chat/:profileId',
+		data: { page: 'Chat', meta: { title: 'Chat', robots: 'noindex, nofollow' } },
+		loadComponent: () => import('./pages/chat/chat.component').then((m) => m.ChatComponent),
+	},
+	{
+		path: 'admin',
+		canActivate: [adminGuard],
+		canActivateChild: [adminGuard],
+		loadComponent: () => import('./layouts/admin/admin-layout.component').then((m) => m.AdminLayoutComponent),
+		children: [
+			{ path: '', pathMatch: 'full', redirectTo: 'conversations' },
+			{
+				path: 'conversations',
+				data: { page: 'Conversations', meta: { title: 'Conversations', robots: 'noindex, nofollow' } },
+				loadComponent: () => import('./pages/admin/conversations/conversations.component').then((m) => m.ConversationsComponent),
+			},
+		],
+	},
 	// Prerendered to 404/index.html; the deploy workflow publishes it as 404.html for GitHub Pages.
 	{ path: '404', ...notFoundRoute },
 	// Unknown URLs reached inside the app (for example a broken link) show the same page.

@@ -15,6 +15,208 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/feedbackTeam/$(request.auth.uid));
     }
 
+    // Chat administration is based on Firebase-verified Google identity. Ordinary
+    // clients can never add administrators; provisioning additional UIDs is done
+    // by a project administrator in the Firebase console or Admin SDK.
+    function verifiedGoogle() {
+      return request.auth != null
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('firebase', {}).get('sign_in_provider', '') == 'google.com'
+        && request.auth.token.get('email', '') is string;
+    }
+
+    function isAdmin() {
+      return verifiedGoogle() && (
+        request.auth.token.email == 'ceo@webart.work'
+        || (exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.email == request.auth.token.email)
+      );
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list: if isAdmin();
+      allow create: if verifiedGoogle()
+        && request.auth.token.email == 'ceo@webart.work'
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'active'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.active == true;
+    }
+
+    match /aiProfiles/{profileId} {
+      allow read: if request.auth != null;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['id', 'name', 'photo', 'biography', 'expertise', 'communicationStyle', 'systemInstructions'])
+        && request.resource.data.id == profileId
+        && request.resource.data.name is string
+        && request.resource.data.photo is string
+        && request.resource.data.biography is string
+        && request.resource.data.expertise is list
+        && request.resource.data.communicationStyle is string
+        && request.resource.data.systemInstructions is string;
+    }
+
+    function ownsConversation(data) {
+      return request.auth != null && data.ownerId == request.auth.uid;
+    }
+
+    function validProfile(id) {
+      return id is string && id.matches('^[a-zA-Z0-9_-]{1,60}$')
+        && (id in ['denys', 'alina'] || exists(/databases/$(database)/documents/aiProfiles/$(id)));
+    }
+
+    function clearedClaim(data) {
+      return data.pendingMessageId == null && data.claimId == null && data.claimedAt == null;
+    }
+
+    function validMessage(data) {
+      return data.keys().hasOnly(['sender', 'text', 'createdAt', 'sequence', 'replyTo', 'needsHuman'])
+        && data.keys().hasAll(['sender', 'text', 'createdAt', 'sequence', 'replyTo', 'needsHuman'])
+        && data.sender in ['user', 'ai', 'human']
+        && data.text is string && data.text.size() > 0 && data.text.size() <= 4000
+        && data.createdAt == request.time && data.sequence is int
+        && data.needsHuman is bool;
+    }
+
+    function appendMatches(id, previous, next) {
+      let m = getAfter(/databases/$(database)/documents/conversations/$(id)/messages/$(next.lastMessageId)).data;
+      return next.diff(previous).affectedKeys().hasOnly([
+          'status', 'lastMessage', 'lastMessageId', 'lastSender', 'lastAt', 'sequence',
+          'unreadForUser', 'unreadForAdmin', 'pendingMessageId', 'claimId', 'claimedAt'
+        ])
+        && next.lastMessageId is string && next.lastMessageId.size() <= 128
+        && !exists(/databases/$(database)/documents/conversations/$(id)/messages/$(next.lastMessageId))
+        && next.sequence == previous.sequence + 1
+        && next.lastAt == request.time
+        && validMessage(m)
+        && m.sequence == next.sequence && m.sender == next.lastSender && m.text == next.lastMessage;
+    }
+
+    function userAppend(id, previous, next) {
+      return ownsConversation(previous) && previous.status != 'closed'
+        && (previous.status != 'ai' || (previous.pendingMessageId == null && previous.lastSender != 'user'))
+        && next.lastSender == 'user' && next.status == previous.status
+        && next.lastMessageId is string && next.sequence == previous.sequence + 1
+        && appendMatches(id, previous, next)
+        && next.unreadForUser == previous.unreadForUser
+        && next.unreadForAdmin == previous.unreadForAdmin + 1
+        && next.pendingMessageId == (previous.status == 'ai' ? next.lastMessageId : null)
+        && next.claimId == null && next.claimedAt == null;
+    }
+
+    function claimReply(previous, next) {
+      return ownsConversation(previous) && previous.status == 'ai'
+        && next.diff(previous).affectedKeys().hasOnly(['pendingMessageId', 'claimId', 'claimedAt'])
+        && ((previous.pendingMessageId is string && next.pendingMessageId == previous.pendingMessageId)
+          || (previous.pendingMessageId == null && previous.claimId == null
+            && previous.lastSender == 'user' && previous.lastMessageId is string
+            && next.pendingMessageId == previous.lastMessageId))
+        && (previous.claimId == null || previous.claimedAt + duration.value(120, 's') <= request.time)
+        && next.claimId is string && next.claimId.size() > 0 && next.claimId.size() <= 100
+        && next.claimedAt == request.time;
+    }
+
+    function releaseReply(previous, next) {
+      return ownsConversation(previous) && previous.status == 'ai'
+        && previous.pendingMessageId is string && previous.claimId is string
+        && next.diff(previous).affectedKeys().hasOnly(['claimId', 'claimedAt'])
+        && next.claimId == null && next.claimedAt == null;
+    }
+
+    function aiAppend(id, previous, next) {
+      return ownsConversation(previous) && previous.status == 'ai'
+        && previous.pendingMessageId is string && previous.claimId is string
+        && next.lastSender == 'ai' && next.lastMessageId == 'ai_' + previous.pendingMessageId
+        && next.sequence == previous.sequence + 1
+        && appendMatches(id, previous, next)
+        && getAfter(/databases/$(database)/documents/conversations/$(id)/messages/$(next.lastMessageId)).data.replyTo == previous.pendingMessageId
+        && next.status == (getAfter(/databases/$(database)/documents/conversations/$(id)/messages/$(next.lastMessageId)).data.needsHuman ? 'pending' : 'ai')
+        && next.unreadForUser == previous.unreadForUser + 1
+        && next.unreadForAdmin == previous.unreadForAdmin
+        && clearedClaim(next);
+    }
+
+    function humanAppend(id, previous, next) {
+      return isAdmin() && previous.status != 'closed'
+        && next.lastSender == 'human' && next.status == 'human'
+        && next.lastMessageId is string && next.sequence == previous.sequence + 1
+        && appendMatches(id, previous, next)
+        && next.unreadForUser == previous.unreadForUser + 1
+        && next.unreadForAdmin == 0 && clearedClaim(next);
+    }
+
+    match /conversations/{id} {
+      allow get: if (resource != null && ownsConversation(resource.data)) || isAdmin()
+        || (resource == null && request.auth != null && request.auth.uid.matches('^[a-zA-Z0-9]+$')
+          && id.matches('^' + request.auth.uid + '_[a-zA-Z0-9_-]{1,60}$'));
+      allow list: if ownsConversation(resource.data) || isAdmin();
+      allow create: if ownsConversation(request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'ownerId', 'profileId', 'userName', 'userEmail', 'status', 'createdAt', 'lastAt',
+          'lastMessage', 'lastMessageId', 'lastSender', 'unreadForUser', 'unreadForAdmin',
+          'sequence', 'pendingMessageId', 'claimId', 'claimedAt'
+        ])
+        && validProfile(request.resource.data.profileId)
+        && id == request.auth.uid + '_' + request.resource.data.profileId
+        && request.resource.data.userName is string && request.resource.data.userName.size() <= 120
+        && (request.resource.data.userEmail == ''
+          || (verifiedGoogle() && request.resource.data.userEmail == request.auth.token.email))
+        && request.resource.data.status == 'ai'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastAt == request.time
+        && request.resource.data.lastMessage == '' && request.resource.data.lastMessageId == null
+        && request.resource.data.lastSender == null && request.resource.data.sequence == 0
+        && request.resource.data.unreadForUser == 0 && request.resource.data.unreadForAdmin == 0
+        && clearedClaim(request.resource.data);
+      allow update: if userAppend(id, resource.data, request.resource.data)
+        || claimReply(resource.data, request.resource.data)
+        || releaseReply(resource.data, request.resource.data)
+        || aiAppend(id, resource.data, request.resource.data)
+        || humanAppend(id, resource.data, request.resource.data)
+        || (ownsConversation(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadForUser'])
+          && request.resource.data.unreadForUser == 0)
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadForAdmin'])
+          && request.resource.data.unreadForAdmin == 0)
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'pendingMessageId', 'claimId', 'claimedAt'])
+          && request.resource.data.status in ['ai', 'human', 'closed']
+          && request.resource.data.claimId == null && request.resource.data.claimedAt == null
+          && (request.resource.data.pendingMessageId == null
+            || (request.resource.data.status == 'ai' && resource.data.lastSender == 'user'
+              && request.resource.data.pendingMessageId == resource.data.lastMessageId)));
+
+      match /messages/{messageId} {
+        function before() {
+          return get(/databases/$(database)/documents/conversations/$(id)).data;
+        }
+        function after() {
+          return getAfter(/databases/$(database)/documents/conversations/$(id)).data;
+        }
+        allow read: if ownsConversation(before()) || isAdmin();
+        allow create: if validMessage(request.resource.data)
+          && after().sequence == before().sequence + 1
+          && after().lastMessageId == messageId
+          && after().sequence == request.resource.data.sequence
+          && after().lastSender == request.resource.data.sender
+          && after().lastMessage == request.resource.data.text
+          && after().lastAt == request.time
+          && (
+            (request.resource.data.sender == 'user' && ownsConversation(before())
+              && request.resource.data.replyTo == null && !request.resource.data.needsHuman)
+            || (request.resource.data.sender == 'ai' && ownsConversation(before())
+              && before().status == 'ai' && before().claimId is string
+              && request.resource.data.replyTo == before().pendingMessageId
+              && messageId == 'ai_' + before().pendingMessageId)
+            || (request.resource.data.sender == 'human' && isAdmin()
+              && request.resource.data.replyTo == null && !request.resource.data.needsHuman)
+          );
+      }
+    }
+
     // A page id is `<projectId>_<path with / as ~>`, `<projectId>_new` for ideas of new pages.
     function isFeedbackPageId(projectId, pageId) {
       return pageId is string

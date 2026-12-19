@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, PLATFORM_ID, Service, signal } from '@angular/core';
 import type { Auth, User } from 'firebase/auth';
+import type { FirebaseApp } from 'firebase/app';
 import { environment } from '../../../environments/environment';
 
 export interface AppUser {
@@ -32,9 +33,11 @@ const HINT_KEY = 'movieton.signedIn';
 export class AuthService {
 	private readonly _isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 	private _ready?: Promise<{
+		app: FirebaseApp;
 		auth: Auth;
 		modules: { app: typeof import('firebase/app'); auth: typeof import('firebase/auth') };
 	}>;
+	private _anonymousSignIn?: Promise<User>;
 
 	private readonly _user = signal<AppUser | null>(null);
 
@@ -52,7 +55,7 @@ export class AuthService {
 	constructor() {
 		// Load Firebase at startup only for people who signed in before, so their photo shows at once.
 		if (this._isBrowser && this._hint()) {
-			void this._init();
+			void this._init().catch(() => undefined);
 		}
 	}
 
@@ -78,7 +81,7 @@ export class AuthService {
 	/** Loads Firebase ahead of a click, so the Google popup opens without waiting. */
 	preload(): void {
 		if (this._isBrowser) {
-			void this._init();
+			void this._init().catch(() => undefined);
 		}
 	}
 
@@ -138,17 +141,50 @@ export class AuthService {
 		await modules.auth.signOut(auth);
 	}
 
+	/** Reuse the same app, identity and App Check instance for authenticated data features. */
+	async session(createGuest = false) {
+		if (!this._isBrowser) {
+			throw new Error('Firebase is available in the browser only.');
+		}
+
+		const { app, auth, modules } = await this._init();
+		await auth.authStateReady();
+
+		if (createGuest && !auth.currentUser) {
+			this._anonymousSignIn ??= modules.auth.signInAnonymously(auth)
+				.then((credential) => credential.user)
+				.finally(() => { this._anonymousSignIn = undefined; });
+			await this._anonymousSignIn;
+		}
+
+		if (this._user()?.id !== auth.currentUser?.uid) {
+			this._apply(auth.currentUser);
+		}
+		return { app, auth, user: auth.currentUser };
+	}
+
 	private _init() {
 		return (this._ready ??= (async () => {
 			const [app, auth] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
 			const firebaseApp =
 				app.getApps().find((item) => item.name === FIREBASE_APP_NAME) ??
 				app.initializeApp(environment.firebase, FIREBASE_APP_NAME);
+			if (environment.appCheck.siteKey) {
+				const appCheck = await import('firebase/app-check');
+				if (!environment.production && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+					const debug = globalThis as typeof globalThis & { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean | string };
+					debug.FIREBASE_APPCHECK_DEBUG_TOKEN ??= true;
+				}
+				appCheck.initializeAppCheck(firebaseApp, {
+					provider: new appCheck.ReCaptchaEnterpriseProvider(environment.appCheck.siteKey),
+					isTokenAutoRefreshEnabled: true,
+				});
+			}
 			const instance = auth.getAuth(firebaseApp);
 
 			auth.onIdTokenChanged(instance, (user) => this._apply(user));
 
-			return { auth: instance, modules: { app, auth } };
+			return { app: firebaseApp, auth: instance, modules: { app, auth } };
 		})());
 	}
 

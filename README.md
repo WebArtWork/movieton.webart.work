@@ -201,6 +201,32 @@ One time setup in the Firebase console for `movieton-app`:
 
 Without the deployed rules the panel shows "Something went wrong".
 
+## Founder chats and administration
+
+The landing page links to `/chat/denys` and `/chat/alina`. Conversations are private to the Firebase
+user who opened them and administrators. A guest can resume chats in the same browser while their
+anonymous Firebase session is retained. Linking a new Google identity preserves that UID. Switching
+to an existing Google account uses that account's own conversations.
+
+1. Deploy `firestore.rules` using `npm run rules`.
+2. In Firebase AI Logic, enable the Gemini Developer API and enforce App Check for the web app.
+   The public reCAPTCHA Enterprise site key and model name are in the environment configuration.
+3. Sign in with the verified Google account `ceo@webart.work`. The app creates its own `admins/{uid}`
+   entry and initializes missing `aiProfiles/denys` and `aiProfiles/alina` documents. Open the admin
+   icon to access `/admin/conversations`.
+4. To provision another administrator, create `admins/{uid}` in the Firebase console with
+   `email` equal to the user's verified Google email and `active: true`. Set `active: false` to
+   revoke an additional administrator. Edit the `aiProfiles` documents to configure assistant biographies,
+   expertise, communication styles and instructions.
+5. For local `npm start`, use localhost and register the App Check debug token printed in the browser
+   console under App Check, Manage debug tokens. Keep debug tokens out of source control.
+
+The Spark-compatible implementation calls AI Logic from the user's browser. Replies are persisted
+with a Firestore transaction, and an administrator can invalidate an in-flight reply by taking over.
+The browser must remain open or reopen the conversation for AI processing to complete. Client-generated
+AI messages are untrusted content, including messages labeled as AI. Firestore checks identity,
+ownership, message sequencing and status transitions, but cannot attest to a model's actual output.
+
 ## Deployment
 
 GitHub Actions builds the app and pushes `dist/app/browser` to `gh-pages`, with the `CNAME` file for

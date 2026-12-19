@@ -6,6 +6,8 @@ export const environment: {
 	languages: AppLanguage[];
 	/** Public web config of the Firebase project (it is not a secret). */
 	firebase: FirebaseWebConfig;
+	appCheck: { siteKey: string };
+	aiModel: string;
 	/** Wyzie Subs key (sub.wyzie.io/redeem). It runs in the browser, so anyone can read it. */
 	wyzie: { key: string };
 	/** TMDB v3 API key or v4 read access token, used for posters and descriptions. */
@@ -24,6 +26,8 @@ export const environment: {
 		appId: '1:242240549136:web:a354670d4dedb19883b595',
 		measurementId: 'G-22NKCS74CL',
 	},
+	appCheck: { siteKey: '6Lct-0suAAAAALoET_MT84VtDRwA6-zNbRjd4hoY' },
+	aiModel: 'gemini-3.5-flash-lite',
 	wyzie: { key: 'wyzie-rsx6qzqxryrx65lxrzv5t69wuqqf7rmx' },
 	tmdb: { key: 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIzMWZmNzdiYWYzMDNjNDZjNDk4ZDMzMTkzNzk4NjAyZSIsIm5iZiI6MTQxMzA1NzA4Ni4xMzkwMDAyLCJzdWIiOiI1NDM5OGEzZDBlMGEyNjQ5YTEwMDBhM2UiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.P8UqlOztiJa7yl_4CPXejuKs6hUfigqLI-KpNvgNXdQ' },
 	languages: [

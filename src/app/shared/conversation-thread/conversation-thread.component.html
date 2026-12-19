@@ -1,0 +1,79 @@
+<div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+	<div
+		#transcript
+		tabindex="0"
+		aria-label="Conversation messages"
+		(scroll)="onScroll()"
+		class="theme-focus min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-[var(--radius-card)] bg-[var(--c-bg-primary)] p-3 sm:p-4"
+	>
+		@if (loading() && displayedMessages().length === 0) {
+			<p role="status" class="py-6 text-center text-sm text-[var(--c-text-muted)]" translate>Loading conversation...</p>
+		} @else if (displayedMessages().length === 0) {
+			<p class="py-6 text-center text-sm text-[var(--c-text-muted)]" translate>No messages yet.</p>
+		}
+		<ol class="grid gap-3" aria-live="polite">
+			@for (message of displayedMessages(); track message.id) {
+				<li class="flex" [class.justify-end]="message.sender === (administrator() ? 'human' : 'user')">
+					<div
+						class="max-w-[90%] break-words rounded-2xl px-4 py-3 sm:max-w-[80%]"
+						[class]="message.sender === (administrator() ? 'human' : 'user') ? 'bg-[var(--c-primary)] text-[var(--c-on-primary)]' : 'bg-[var(--c-bg-secondary)] text-[var(--c-text-strong)] border border-[var(--c-border)]'"
+					>
+						@if (administrator() || message.sender === 'human') {
+							<p class="mb-1 text-xs font-semibold opacity-80">
+								@switch (message.sender) {
+									@case ('user') { <span translate>User</span> }
+									@case ('ai') { <span translate>AI assistant</span> }
+									@case ('human') { <span translate>Human team</span> }
+								}
+							</p>
+						}
+						@if (!administrator() && message.sender === 'ai') {
+							<span class="sr-only" translate>AI-generated reply</span>
+						}
+						<p class="whitespace-pre-wrap text-sm leading-6">{{ message.text }}</p>
+						<div class="mt-1.5 flex flex-wrap items-center justify-end gap-2 text-xs opacity-80">
+							@if (message.createdAt) {
+								<time [attr.datetime]="message.createdAt.toISOString()">{{ message.createdAt | date:'short' }}</time>
+							}
+							@if (message.delivery === 'sending') {
+								<span translate>Sending…</span>
+							} @else if (message.delivery === 'failed') {
+								<span translate>Not sent</span>
+								<button type="button" class="theme-focus min-h-8 font-semibold underline" [disabled]="sending() || !canSend()" (click)="retry(message)" translate>Retry</button>
+							}
+						</div>
+					</div>
+				</li>
+			}
+			@if (typingName(); as name) {
+				<li role="status" class="flex items-center gap-2 text-sm text-[var(--c-text-muted)]">
+					<span class="flex items-center gap-1 rounded-full bg-[var(--c-bg-secondary)] px-3 py-3" aria-hidden="true">
+						@for (delay of ['0ms', '150ms', '300ms']; track delay) {
+							<span class="size-1.5 animate-pulse rounded-full bg-[var(--c-accent)] motion-reduce:animate-none" [style.animation-delay]="delay"></span>
+						}
+					</span>
+					<span [translate]="'{{name}} is typing…'" [vars]="{ name }"></span>
+				</li>
+			}
+		</ol>
+	</div>
+	<form class="theme-composer flex shrink-0 items-end gap-2 rounded-[1.75rem] border border-[var(--c-border)] p-1.5" (submit)="$event.preventDefault(); send()">
+		<label class="sr-only" for="conversation-draft" translate>Write a message</label>
+		<textarea
+			id="conversation-draft"
+			[formField]="messageForm.text"
+			rows="1"
+			class="min-h-11 max-h-32 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-base leading-6 text-[var(--c-text-strong)] outline-none [field-sizing:content] placeholder:text-[var(--c-text-muted)]"
+			[translate]="{ placeholder: 'Write a message' }"
+			(keydown.enter)="onEnter($event)"
+		></textarea>
+		<button
+			type="submit"
+			[disabled]="!canSend() || !draft().text.trim() || draft().text.length > 4000 || sending()"
+			class="theme-interactive theme-focus inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--c-primary)] text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)] disabled:opacity-40"
+		>
+			<span class="sr-only" translate>Send message</span>
+			<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+		</button>
+	</form>
+</div>

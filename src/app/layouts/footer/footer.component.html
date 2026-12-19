@@ -5,9 +5,11 @@
 	<div class="pointer-events-none fixed inset-x-0 bottom-3 z-40 px-3 sm:bottom-4">
 		<nav class="pointer-events-auto" aria-label="Pages">
 			<ul
-				class="theme-dock mx-auto grid w-full max-w-md grid-cols-3 gap-1 rounded-[2rem] border border-[var(--c-border)] p-1.5"
+				class="theme-dock mx-auto grid w-full max-w-md gap-1 rounded-[2rem] border border-[var(--c-border)] p-1.5"
+				[class.grid-cols-2]="isAdminMode()"
+				[class.grid-cols-3]="!isAdminMode()"
 			>
-				@for (page of pages; track page.path) {
+				@for (page of pages(); track page.path) {
 					<li>
 						<a
 							class="theme-interactive theme-focus flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.5rem] px-1 text-center text-xs font-medium leading-none text-[var(--c-text)] hover:bg-[var(--c-bg-tertiary)] hover:text-[var(--c-text-strong)]"

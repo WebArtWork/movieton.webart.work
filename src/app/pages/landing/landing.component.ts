@@ -2,6 +2,8 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
+import { ChatUnreadService } from '../../feature/chat/chat-unread.service';
+import { FOUNDER_ROLES, INITIAL_AI_PROFILES } from '../../feature/chat/ai-profiles';
 
 interface LandingItem {
 	icon: string;
@@ -17,35 +19,17 @@ interface LandingItem {
 export class LandingComponent {
 	private readonly _translateService = inject(TranslateService);
 	private readonly _languageService = inject(LanguageService);
+	protected readonly chatUnread = inject(ChatUnreadService);
 
 	protected readonly matches = ['Interstellar', 'Contact', 'Gravity'];
 
-	protected readonly founders = [
-		{
-			name: 'Denys',
-			photo: 'team/denys.png',
-			role: 'Co-founder · Technology',
-			responsibilities: [
-				'Software architecture and development',
-				'Search, data and API integrations',
-				'Infrastructure, DevOps and deployments',
-				'Security, privacy and system reliability',
-				'Performance and technical maintenance',
-			],
-		},
-		{
-			name: 'Alina',
-			photo: 'team/alina-v2.png',
-			role: 'Co-founder · Product and Operations',
-			responsibilities: [
-				'Business analysis and requirements',
-				'Product strategy and user research',
-				'Quality assurance and release testing',
-				'Customer support and feedback',
-				'Marketing, partnerships and business operations',
-			],
-		},
-	];
+	protected readonly founders = INITIAL_AI_PROFILES.map((profile) => ({
+		id: profile.id,
+		name: profile.name,
+		photo: profile.photo,
+		role: FOUNDER_ROLES[profile.id],
+		responsibilities: profile.expertise,
+	}));
 
 	protected readonly steps: LandingItem[] = [
 		{

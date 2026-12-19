@@ -6,7 +6,7 @@
 	>
 		<div class="flex min-w-0 items-center gap-3">
 			<a
-				class="theme-focus inline-flex min-h-11 shrink-0 items-center rounded-xl"
+				class="theme-focus inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl"
 				aria-label="Go to home page"
 				routerLink="/"
 			>
@@ -25,6 +25,11 @@
 		</div>
 
 		<div class="flex shrink-0 items-center gap-2">
+			@if (admin.authorized()) {
+				<a class="theme-focus theme-interactive inline-flex size-11 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]" aria-label="Administration" routerLink="/admin/conversations">
+					<span class="material-symbols-outlined text-2xl" aria-hidden="true">admin_panel_settings</span>
+				</a>
+			}
 			<button
 				class="theme-interactive theme-focus inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
 				aria-label="Send feedback"

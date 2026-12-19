@@ -6,6 +6,7 @@ import { FeedbackService } from '@wawjs/ngx-feedback';
 import { LanguageService, TranslateService } from '@wawjs/ngx-translate';
 import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../../feature/auth/auth.service';
+import { AdminAccessService } from '../../feature/admin/admin-access.service';
 
 /** The topbar holds the logo, the current page name, the feedback button and the profile entry. */
 @Component({
@@ -21,6 +22,7 @@ export class TopbarComponent {
 	private readonly _languageService = inject(LanguageService);
 	protected readonly feedback = inject(FeedbackService);
 	protected readonly auth = inject(AuthService);
+	protected readonly admin = inject(AdminAccessService);
 
 	/** The English page name: `data.page`, else the route meta title. */
 	private readonly _pageName = toSignal(
