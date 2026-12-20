@@ -143,7 +143,7 @@ export class ChatComponent {
 		this._responding.add(id);
 		this.replyFailed.set(false);
 		try {
-			const reply = await this._service.respond(id, this._language.language() || 'en');
+			const reply = await this._service.respond(id);
 			if (reply && this.conversation()?.id === id) {
 				if (!this._messages().some((message) => message.id === reply.id)) this._savedReply.set(reply);
 				this._awaitingSend.set(null);

@@ -95,6 +95,11 @@ export const routes: Routes = [
 				data: { page: 'Conversations', meta: { title: 'Conversations', robots: 'noindex, nofollow' } },
 				loadComponent: () => import('./pages/admin/conversations/conversations.component').then((m) => m.ConversationsComponent),
 			},
+			{
+				path: 'ai-rules',
+				data: { page: 'AI rules', meta: { title: 'AI rules', robots: 'noindex, nofollow' } },
+				loadComponent: () => import('./pages/admin/ai-rules/ai-rules.component').then((m) => m.AiRulesComponent),
+			},
 		],
 	},
 	// Prerendered to 404/index.html; the deploy workflow publishes it as 404.html for GitHub Pages.

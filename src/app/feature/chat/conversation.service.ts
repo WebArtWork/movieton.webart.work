@@ -2,6 +2,8 @@ import { inject, Service } from '@angular/core';
 import type { DocumentData, DocumentSnapshot, Firestore, Unsubscribe } from 'firebase/firestore';
 import { AuthService } from '../auth/auth.service';
 import { INITIAL_AI_PROFILES } from './ai-profiles';
+import { buildAiCatalog, DEFAULT_ENABLED_AI_RULES, enabledAiRules } from './ai-rules';
+import { AiRulesService } from './ai-rules.service';
 import { ChatAiService } from './chat-ai.service';
 import { AI_REPLY_LEASE_MS, pendingReplyId, type AiProfile, type Conversation, type ConversationMessage, type ConversationStatus } from './chat.models';
 
@@ -11,6 +13,7 @@ type FirestoreSdk = typeof import('firebase/firestore');
 export class ConversationService {
 	private readonly _auth = inject(AuthService);
 	private readonly _ai = inject(ChatAiService);
+	private readonly _rules = inject(AiRulesService);
 	private readonly _running = new Set<string>();
 
 	async connection(createGuest = false) {
@@ -116,7 +119,7 @@ export class ConversationService {
 		});
 	}
 
-	async respond(id: string, language: string): Promise<ConversationMessage | null> {
+	async respond(id: string): Promise<ConversationMessage | null> {
 		if (this._running.has(id)) return null;
 		this._running.add(id);
 		try {
@@ -134,8 +137,15 @@ export class ConversationService {
 			if (!claimed?.pendingMessageId) return null;
 			try {
 				const context = sdk.query(sdk.collection(ref, 'messages'), sdk.orderBy('sequence', 'desc'), sdk.limit(30));
-				const [profile, snapshot] = await Promise.all([this.profile(claimed.profileId), sdk.getDocs(context)]);
-				const reply = await this._ai.respond(app, profile, snapshot.docs.map((message) => this._message(message)).reverse(), language);
+				const [profile, snapshot, rules] = await Promise.all([
+					this.profile(claimed.profileId),
+					sdk.getDocs(context),
+					// Fall back to the defaults when the rules cannot be read, so the chat keeps answering.
+					this._rules.load()
+						.then((state) => enabledAiRules(state.enabled, buildAiCatalog(state.rules, state.groups)))
+						.catch(() => enabledAiRules(DEFAULT_ENABLED_AI_RULES, buildAiCatalog([], []))),
+				]);
+				const reply = await this._ai.respond(app, profile, snapshot.docs.map((message) => this._message(message)).reverse(), rules);
 				const replyId = 'ai_' + claimed.pendingMessageId;
 				const message = sdk.doc(ref, 'messages', replyId);
 				return await sdk.runTransaction(db, async (transaction) => {

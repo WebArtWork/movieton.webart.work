@@ -58,6 +58,56 @@ service cloud.firestore {
         && request.resource.data.systemInstructions is string;
     }
 
+    // Chat AI rules. Every signed-in user reads them, because AI replies are generated in the
+    // user's browser; only admins change them. Built-in rules and groups ship with the code: a
+    // document with the same id stores the admin's edit of one. `aiRules` and `aiRuleGroups` also
+    // hold the admin's own; `aiSettings/chat` holds the ids of the rules that are on.
+    function validAiRule(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 80
+        && data.text is string && data.text.size() > 0 && data.text.size() <= 1000
+        && (data.group == null || (data.group is string && data.group.size() <= 60));
+    }
+
+    match /aiRules/{ruleId} {
+      allow read: if request.auth != null;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'text', 'group', 'createdAt', 'updatedAt'])
+        && validAiRule(request.resource.data)
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'text', 'group', 'updatedAt'])
+        && validAiRule(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    function validAiRuleGroup(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 80
+        && data.description is string && data.description.size() <= 200
+        && data.optional is bool;
+    }
+
+    match /aiRuleGroups/{groupId} {
+      allow read: if request.auth != null;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'description', 'optional', 'createdAt', 'updatedAt'])
+        && validAiRuleGroup(request.resource.data)
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description', 'optional', 'updatedAt'])
+        && validAiRuleGroup(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /aiSettings/{settingsId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin() && settingsId == 'chat'
+        && request.resource.data.keys().hasOnly(['enabled', 'updatedAt'])
+        && request.resource.data.enabled is list && request.resource.data.enabled.size() <= 100
+        && request.resource.data.updatedAt == request.time;
+    }
+
     function ownsConversation(data) {
       return request.auth != null && data.ownerId == request.auth.uid;
     }

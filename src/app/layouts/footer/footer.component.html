@@ -5,10 +5,9 @@
 	<div class="pointer-events-none fixed inset-x-0 bottom-3 z-40 px-3 sm:bottom-4">
 		<nav class="pointer-events-auto" aria-label="Pages">
 			<ul
-				class="theme-dock mx-auto grid w-full max-w-md gap-1 rounded-[2rem] border border-[var(--c-border)] p-1.5"
-				[class.grid-cols-2]="isAdminMode()"
-				[class.grid-cols-3]="!isAdminMode()"
+				class="theme-dock mx-auto grid w-full max-w-md auto-cols-fr grid-flow-col gap-1 rounded-[2rem] border border-[var(--c-border)] p-1.5"
 			>
+				<!-- Always one row: every page gets an equal column, however many pages there are. -->
 				@for (page of pages(); track page.path) {
 					<li>
 						<a
