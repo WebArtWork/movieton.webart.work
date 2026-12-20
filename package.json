@@ -16,6 +16,7 @@
 		"@angular/platform-server": "22.3.3",
 		"@angular/router": "22.3.3",
 		"@angular/ssr": "22.3.1",
+		"@wawjs/ngx-chat-ai": "https://pkg.pr.new/WebArtWork/ngx-packages/@wawjs/ngx-chat-ai@5f61d92",
 		"@wawjs/ngx-core": "22.0.19",
 		"@wawjs/ngx-default": "22.0.5",
 		"@wawjs/ngx-feedback": "22.3.0",
@@ -42,6 +43,7 @@
 		"vitest": "5.1.2"
 	},
 	"overrides": {
-		"esbuild": "0.28.2"
+		"esbuild": "0.28.2",
+		"@wawjs/ngx-translate": "$@wawjs/ngx-translate"
 	}
 }

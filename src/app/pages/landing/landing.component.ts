@@ -2,8 +2,8 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
-import { ChatUnreadService } from '../../feature/chat/chat-unread.service';
-import { FOUNDER_ROLES, INITIAL_AI_PROFILES } from '../../feature/chat/ai-profiles';
+import { ChatUnreadService } from '@wawjs/ngx-chat-ai';
+import { INITIAL_AI_PROFILES } from '../../feature/chat/ai-profiles';
 
 interface LandingItem {
 	icon: string;
@@ -27,7 +27,7 @@ export class LandingComponent {
 		id: profile.id,
 		name: profile.name,
 		photo: profile.photo,
-		role: FOUNDER_ROLES[profile.id],
+		role: profile.role ?? '',
 		responsibilities: profile.expertise,
 	}));
 

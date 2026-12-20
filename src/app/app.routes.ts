@@ -93,12 +93,12 @@ export const routes: Routes = [
 			{
 				path: 'conversations',
 				data: { page: 'Conversations', meta: { title: 'Conversations', robots: 'noindex, nofollow' } },
-				loadComponent: () => import('./pages/admin/conversations/conversations.component').then((m) => m.ConversationsComponent),
+				loadComponent: () => import('@wawjs/ngx-chat-ai/admin').then((m) => m.ConversationsPageComponent),
 			},
 			{
 				path: 'ai-rules',
 				data: { page: 'AI rules', meta: { title: 'AI rules', robots: 'noindex, nofollow' } },
-				loadComponent: () => import('./pages/admin/ai-rules/ai-rules.component').then((m) => m.AiRulesComponent),
+				loadComponent: () => import('@wawjs/ngx-chat-ai/admin').then((m) => m.AiRulesPageComponent),
 			},
 		],
 	},

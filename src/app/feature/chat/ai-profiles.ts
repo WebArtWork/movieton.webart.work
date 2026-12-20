@@ -1,15 +1,13 @@
-import type { AiProfile } from './chat.models';
+import type { AiProfile } from '@wawjs/ngx-chat-ai';
 
-export const FOUNDER_ROLES: Record<string, string> = {
-	denys: 'Co-founder · Technology',
-	alina: 'Co-founder · Product and Operations',
-};
-
+// Movieton's team personas and product facts for @wawjs/ngx-chat-ai (see provideNgxChatAi in
+// app.config.ts). Photos are relative to the base href, so they work on every route.
 export const INITIAL_AI_PROFILES: AiProfile[] = [
 	{
 		id: 'denys',
 		name: 'Denys',
 		photo: 'team/denys.png',
+		role: 'Co-founder · Technology',
 		biography: 'Denys is the technical co-founder of Movieton.',
 		expertise: [
 			'Software architecture and development',
@@ -26,6 +24,7 @@ export const INITIAL_AI_PROFILES: AiProfile[] = [
 		id: 'alina',
 		name: 'Alina',
 		photo: 'team/alina-v2.png',
+		role: 'Co-founder · Product and Operations',
 		biography: 'Alina is the product and operations co-founder of Movieton.',
 		expertise: [
 			'Business analysis and requirements',

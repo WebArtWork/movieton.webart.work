@@ -1,4 +1,5 @@
 import { effect, inject, Service, signal } from '@angular/core';
+import { ConversationService } from '@wawjs/ngx-chat-ai';
 import { AuthService } from '../auth/auth.service';
 import { INITIAL_AI_PROFILES } from '../chat/ai-profiles';
 
@@ -7,6 +8,7 @@ const BOOTSTRAP_EMAIL = 'ceo@webart.work';
 @Service()
 export class AdminAccessService {
 	private readonly _auth = inject(AuthService);
+	private readonly _chat = inject(ConversationService);
 	private readonly _authorized = signal(false);
 	readonly authorized = this._authorized.asReadonly();
 
@@ -41,22 +43,24 @@ export class AdminAccessService {
 					if (!(await transaction.get(ref)).exists()) transaction.set(ref, { email, active: true });
 				});
 			}
-			if (firstAdmin) {
-				// Seed initial profiles without overwriting later configuration.
-				await sdk.runTransaction(db, async (transaction) => {
-					const refs = INITIAL_AI_PROFILES.map((profile) => sdk.doc(db, 'aiProfiles', profile.id));
-					const snapshots = await Promise.all(refs.map((item) => transaction.get(item)));
-					for (const [index, item] of snapshots.entries()) {
-						if (!item.exists()) transaction.set(refs[index], INITIAL_AI_PROFILES[index]);
-					}
-				});
-			}
+			// The chat rules require each persona in `aiProfiles`: write the missing ones, without
+			// overwriting later edits. Personas stored before roles existed get their role once. A
+			// failure here must not lock the admin out.
+			await this._chat.seedProfiles().then(() => this._backfillRoles(sdk, db)).catch(() => undefined);
 			if (auth.currentUser?.uid !== user.uid) return false;
 			this._authorized.set(true);
 			return true;
 		} catch {
 			this._authorized.set(false);
 			return false;
+		}
+	}
+
+	private async _backfillRoles(sdk: typeof import('firebase/firestore'), db: import('firebase/firestore').Firestore) {
+		for (const profile of INITIAL_AI_PROFILES) {
+			const ref = sdk.doc(db, 'aiProfiles', profile.id);
+			const stored = await sdk.getDoc(ref);
+			if (profile.role && stored.exists() && !stored.data()['role']) await sdk.updateDoc(ref, { role: profile.role });
 		}
 	}
 }

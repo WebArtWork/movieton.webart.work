@@ -3,7 +3,9 @@ rules_version = '2';
 // Firestore rules for Movieton (project movieton-app). Deploy with: npm run rules
 //
 // The feedback blocks come from @wawjs/ngx-feedback (node_modules/@wawjs/ngx-feedback/firestore.rules);
-// copy them again when the package changes them. `feedbackUserLinks` is ours: when someone signs in
+// copy them again when the package changes them. The chat blocks (`aiProfiles` to `conversations`)
+// come from @wawjs/ngx-chat-ai (node_modules/@wawjs/ngx-chat-ai/firestore.rules), with its
+// `isChatAdmin()` replaced by our `isAdmin()`. `feedbackUserLinks` is ours: when someone signs in
 // with a Google account that already had an id, the old anonymous id is kept there.
 //
 // Your team is every account with a document in `feedbackTeam/{uid}` (create it in the Firebase
@@ -48,18 +50,19 @@ service cloud.firestore {
     match /aiProfiles/{profileId} {
       allow read: if request.auth != null;
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['id', 'name', 'photo', 'biography', 'expertise', 'communicationStyle', 'systemInstructions'])
+        && request.resource.data.keys().hasOnly(['id', 'name', 'photo', 'role', 'biography', 'expertise', 'communicationStyle', 'systemInstructions'])
         && request.resource.data.id == profileId
         && request.resource.data.name is string
         && request.resource.data.photo is string
+        && (!('role' in request.resource.data) || request.resource.data.role is string)
         && request.resource.data.biography is string
         && request.resource.data.expertise is list
         && request.resource.data.communicationStyle is string
         && request.resource.data.systemInstructions is string;
     }
 
-    // Chat AI rules. Every signed-in user reads them, because AI replies are generated in the
-    // user's browser; only admins change them. Built-in rules and groups ship with the code: a
+    // AI rules. Every signed-in user reads them, because AI replies are generated in the user's
+    // browser; only admins change them. Built-in rules and groups ship with the package: a
     // document with the same id stores the admin's edit of one. `aiRules` and `aiRuleGroups` also
     // hold the admin's own; `aiSettings/chat` holds the ids of the rules that are on.
     function validAiRule(data) {
@@ -114,7 +117,7 @@ service cloud.firestore {
 
     function validProfile(id) {
       return id is string && id.matches('^[a-zA-Z0-9_-]{1,60}$')
-        && (id in ['denys', 'alina'] || exists(/databases/$(database)/documents/aiProfiles/$(id)));
+        && exists(/databases/$(database)/documents/aiProfiles/$(id));
     }
 
     function clearedClaim(data) {

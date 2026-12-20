@@ -4,6 +4,7 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { buildAbsoluteUrl, buildSeoTitleSuffix, provideNgxDefaultSeo } from '@wawjs/ngx-default';
+import { provideNgxChatAi } from '@wawjs/ngx-chat-ai';
 import { provideNgxCore } from '@wawjs/ngx-core';
 import { provideNgxFeedback } from '@wawjs/ngx-feedback';
 import { detectTimezoneLanguage, provideTranslate } from '@wawjs/ngx-translate';
@@ -12,6 +13,7 @@ import { provideNgxUi, provideStartup, provideStartupTask } from '@wawjs/ngx-ui'
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { AuthService, FIREBASE_APP_NAME } from './feature/auth/auth.service';
+import { INITIAL_AI_PROFILES, MOVIETON_FACTS } from './feature/chat/ai-profiles';
 import { companyProfile } from './feature/company/company.data';
 
 /**
@@ -76,6 +78,13 @@ export const appConfig: ApplicationConfig = {
 			appName: FIREBASE_APP_NAME,
 			// Files need our own storage; until it is wired the attach and screenshot buttons stay hidden.
 			upload: false,
+		}),
+		// Founder chats and their admin pages. They share the app's Firebase app and sign-in.
+		provideNgxChatAi({
+			auth: () => inject(AuthService),
+			model: environment.aiModel,
+			profiles: INITIAL_AI_PROFILES,
+			facts: MOVIETON_FACTS,
 		}),
 		provideTranslate({
 			defaultLanguage: environment.defaultLanguage,
