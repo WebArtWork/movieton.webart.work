@@ -13,16 +13,18 @@
 
   /* surfaces */
   --c-bg-primary: #e8f5f1;
-  --c-bg-secondary: rgba(252, 255, 254, 0.76);
-  --c-bg-tertiary: rgba(210, 244, 238, 0.88);
+  --c-bg-secondary: rgba(252, 255, 254, 0.48);
+  --c-bg-tertiary: rgba(210, 244, 238, 0.72);
   --page-glow: radial-gradient(ellipse 36rem 34rem at 89% 7%, #a9e9e3 0%, transparent 77%),
     radial-gradient(ellipse 38rem 27rem at 10% 3%, #8de4da 0%, transparent 80%),
     radial-gradient(ellipse 38rem 32rem at 27% 65%, #d3f3ea 0%, transparent 82%);
-  --glass-highlight: rgba(255, 255, 255, 0.8);
-  --glass-sheen: rgba(255, 255, 255, 0.15);
-  --c-control-glass: rgba(244, 255, 253, 0.7);
-  --c-chrome: rgba(235, 250, 246, 0.82);
-  --c-floating: rgba(247, 255, 253, 0.86);
+  --glass-sheen: rgba(255, 255, 255, 0.32);
+  --glass-wash: linear-gradient(150deg, var(--glass-sheen), transparent 70%);
+  --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+  --c-control-glass: rgba(244, 255, 253, 0.44);
+  --c-media-glass: rgba(252, 255, 254, 0.88);
+  --c-chrome: rgba(235, 250, 246, 0.58);
+  --c-floating: rgba(247, 255, 253, 0.62);
   --c-active-surface: #006667;
   --c-active-text: #f5fffd;
   --c-active-border: #006667;
@@ -90,18 +92,20 @@ html[data-mode='dark'] {
   --c-secondary: #ff9ab7;
   --c-secondary-hover: #ffc1d3;
   --c-bg-primary: #061b1f;
-  --c-bg-secondary: rgba(15, 51, 54, 0.82);
-  --c-bg-tertiary: rgba(31, 87, 88, 0.78);
+  --c-bg-secondary: rgba(15, 51, 54, 0.53);
+  --c-bg-tertiary: rgba(31, 87, 88, 0.64);
   --c-accent: #88f0e6;
   --c-accent-soft: rgba(101, 232, 220, 0.16);
   --page-glow: radial-gradient(ellipse 42rem 34rem at 0% -4%, #00868c 0%, transparent 77%),
     radial-gradient(ellipse 42rem 36rem at 100% 72%, #007a80 0%, transparent 80%),
     radial-gradient(ellipse 65rem 45rem at 45% 35%, #0b4144 0%, transparent 85%);
-  --glass-highlight: rgba(193, 255, 246, 0.17);
-  --glass-sheen: rgba(255, 255, 255, 0.12);
-  --c-control-glass: rgba(5, 31, 35, 0.76);
-  --c-chrome: rgba(6, 29, 32, 0.82);
-  --c-floating: rgba(10, 42, 45, 0.86);
+  --glass-sheen: rgba(193, 255, 246, 0.13);
+  --glass-wash: linear-gradient(150deg, var(--glass-sheen), transparent 70%);
+  --glass-rim: inset 0 0 0 1px rgba(193, 255, 246, 0.08);
+  --c-control-glass: rgba(5, 31, 35, 0.47);
+  --c-media-glass: rgba(15, 51, 54, 0.72);
+  --c-chrome: rgba(6, 29, 32, 0.61);
+  --c-floating: rgba(10, 42, 45, 0.64);
   --c-active-surface: rgba(72, 163, 160, 0.27);
   --c-active-text: #effffc;
   --c-active-border: rgba(144, 236, 222, 0.48);
