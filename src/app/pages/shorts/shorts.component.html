@@ -1,14 +1,14 @@
 <div class="no-scrollbar h-full snap-y snap-mandatory overflow-y-scroll overscroll-contain">
-	@for (clip of clips; track clip.title) {
-		<article class="flex h-full snap-start snap-always items-end justify-center" data-slide>
+	@for (clip of clips; track clip.title; let index = $index) {
+		<article class="flex h-full snap-start snap-always items-center justify-center" data-slide [attr.data-index]="index">
 			<div
-				[class]="'poster poster--' + clip.tone + ' relative h-full min-w-0 flex-1 overflow-hidden sm:aspect-[9/16] sm:flex-none'"
+				[class]="'poster poster--' + clip.tone + ' relative h-full w-full min-w-0 overflow-hidden !rounded-none sm:aspect-[9/16] sm:w-auto'"
 			>
 				<video
 					#video
 					class="absolute inset-0 size-full cursor-pointer object-cover"
 					[src]="clip.video"
-					[attr.aria-label]="clip.title"
+					[attr.aria-label]="title(clip)"
 					loop
 					muted
 					playsinline
@@ -16,67 +16,118 @@
 					(click)="togglePlay(video)"
 				></video>
 				<div
-					class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25"
+					class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/50"
 					aria-hidden="true"
 				></div>
-				<p
-					class="pointer-events-none absolute left-3 top-3 rounded-full bg-black/40 px-3 py-1 text-xs font-semibold text-white"
-					translate
-				>
-					Preview with sample data
-				</p>
-				<div class="pointer-events-none absolute inset-x-4 bottom-28 grid gap-1 rounded-xl bg-black/65 px-3 py-2 backdrop-blur-sm">
-					<h2 class="text-xl font-semibold text-white" [translate]="clip.title">{{ clip.title }}</h2>
-					<p class="text-sm text-white/80">
+
+				<!-- Title: small, at the top, opens the movie page. The topbar floats above it. -->
+				<div class="pointer-events-none absolute inset-x-3 top-[calc(var(--topbar-h,4.25rem)+0.25rem)] grid justify-items-start gap-1 pr-16">
+					<a
+						class="theme-focus pointer-events-auto rounded-md text-base font-semibold text-white drop-shadow hover:underline"
+						[routerLink]="['/movie', clip.tmdbId]"
+						>{{ title(clip) }}</a
+					>
+					<p class="text-xs text-white/80">
 						{{ clip.year }} ·
 						<span [translate]="clip.genre">{{ clip.genre }}</span>
 					</p>
+					<p class="mt-1 rounded-full bg-black/40 px-2.5 py-0.5 text-[11px] font-semibold text-white" translate>
+						Preview with sample data
+					</p>
 				</div>
-			</div>
 
-			<div class="flex w-16 shrink-0 flex-col items-center gap-4 pb-28 text-[var(--c-text-strong)]">
-				<button
-					class="theme-focus inline-flex size-12 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] hover:bg-[var(--c-bg-tertiary)]"
-					[class.text-[var(--c-secondary)]]="liked().has(clip.title)"
-					[attr.aria-pressed]="liked().has(clip.title)"
-					aria-label="Like"
-					(click)="toggle(liked, clip.title)"
-					type="button"
-				>
-					<span class="material-symbols-outlined text-2xl" aria-hidden="true">favorite</span>
-				</button>
-				<button
-					class="theme-focus inline-flex size-12 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] hover:bg-[var(--c-bg-tertiary)]"
-					[class.text-[var(--c-accent)]]="saved().has(clip.title)"
-					[attr.aria-pressed]="saved().has(clip.title)"
-					aria-label="Add to watch list"
-					(click)="toggle(saved, clip.title)"
-					type="button"
-				>
-					<span class="material-symbols-outlined text-2xl" aria-hidden="true">bookmark_add</span>
-				</button>
-				<button
-					class="theme-focus inline-flex size-12 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] hover:bg-[var(--c-bg-tertiary)]"
-					aria-label="Share"
-					type="button"
-				>
-					<span class="material-symbols-outlined text-2xl" aria-hidden="true">share</span>
-				</button>
-				<button
-					class="theme-focus inline-flex size-12 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] hover:bg-[var(--c-bg-tertiary)]"
-					[attr.aria-label]="muted() ? 'Turn sound on' : 'Turn sound off'"
-					(click)="toggleMute()"
-					type="button"
-				>
-					<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-						@if (muted()) {
-							<path d="m16 9.5 5 5m0-5-5 5" />
-						} @else {
-							<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
-						}
-					</svg>
-				</button>
+				<!-- Actions, on the video -->
+				<div class="absolute bottom-28 right-3 flex flex-col items-center gap-3">
+					<button
+						[class]="railButton"
+						[class.text-[var(--c-secondary)]]="liked().has(clip.title)"
+						[attr.aria-pressed]="liked().has(clip.title)"
+						aria-label="Like"
+						(click)="toggle(liked, clip.title)"
+						type="button"
+					>
+						<span class="material-symbols-outlined text-2xl" aria-hidden="true">favorite</span>
+					</button>
+					<button
+						[class]="railButton"
+						[class.text-[var(--c-accent)]]="saved().has(clip.title)"
+						[attr.aria-pressed]="saved().has(clip.title)"
+						aria-label="Add to watch list"
+						(click)="toggle(saved, clip.title)"
+						type="button"
+					>
+						<span class="material-symbols-outlined text-2xl" aria-hidden="true">bookmark_add</span>
+					</button>
+					<button [class]="railButton" aria-label="Share" type="button">
+						<span class="material-symbols-outlined text-2xl" aria-hidden="true">share</span>
+					</button>
+					<button
+						[class]="railButton"
+						[attr.aria-label]="muted() ? 'Turn sound on' : 'Turn sound off'"
+						(click)="toggleMute()"
+						type="button"
+					>
+						<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+							@if (muted()) {
+								<path d="m16 9.5 5 5m0-5-5 5" />
+							} @else {
+								<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
+							}
+						</svg>
+					</button>
+				</div>
+
+				<!-- Description, and the facts under "More" -->
+				@if (description(clip) || factsOf(clip).length) {
+					<div class="pointer-events-none absolute bottom-28 left-3 right-[4.5rem] max-h-[60%]">
+						<div
+							class="no-scrollbar pointer-events-auto max-h-full overflow-y-auto rounded-xl bg-black/65 px-3 py-2 text-white backdrop-blur-sm"
+						>
+							@if (description(clip)) {
+								<p class="text-sm leading-5 text-white/90" [class.line-clamp-2]="expanded() !== clip.title">
+									{{ description(clip) }}
+								</p>
+							}
+							@if (expanded() === clip.title && factsOf(clip).length) {
+								<h3 class="mt-3 text-xs font-semibold uppercase tracking-wide text-white/70" translate>Did you know?</h3>
+								<ul class="mt-1 grid gap-2">
+									@for (fact of factsOf(clip); track fact.source) {
+										<li class="text-sm leading-5 text-white">
+											<span [attr.lang]="fact.lang">{{ fact.text }}</span>
+											<span class="ml-1 whitespace-nowrap text-xs text-white/60">
+												@switch (fact.source) {
+													@case ('tmdb') {
+														TMDB
+													}
+													@case ('wikipedia') {
+														<a class="theme-focus underline" [href]="fact.url" rel="noopener" target="_blank">Wikipedia</a>
+													}
+													@case ('ai') {
+														<span translate>AI summary of Wikipedia text</span>
+													}
+													@default never;
+												}
+											</span>
+										</li>
+									}
+								</ul>
+							}
+							<button
+								class="theme-focus mt-1 inline-flex min-h-8 items-center rounded-md text-xs font-semibold text-white/80 underline underline-offset-4 hover:text-white"
+								[attr.aria-expanded]="expanded() === clip.title"
+								(click)="toggleMore(clip.title)"
+								type="button"
+							>
+								@if (expanded() === clip.title) {
+									<span translate>Less</span>
+								} @else {
+									<span translate>More</span>
+								}
+							</button>
+						</div>
+					</div>
+				}
 			</div>
 		</article>
 	}

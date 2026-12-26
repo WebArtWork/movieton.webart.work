@@ -232,5 +232,9 @@
 	"Offer \"No preference\"",
 	"This is a built-in default. Your version is saved for this project, and Reset brings the default back.",
 	"Could not save this change. Try again.",
-	"Reply in the user's language"
+	"Reply in the user's language",
+	"Did you know?",
+	"More",
+	"Less",
+	"AI summary of Wikipedia text"
 ]
