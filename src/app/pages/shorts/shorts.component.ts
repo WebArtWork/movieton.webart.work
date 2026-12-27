@@ -57,10 +57,11 @@ export class ShortsComponent {
 	protected readonly expanded = signal<string | null>(null);
 	private readonly _loading = new Map<string, Promise<MovieDetails | undefined>>();
 	protected readonly railButton =
-		'theme-focus inline-flex size-12 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-sm hover:bg-black/60';
+		'theme-glass-button theme-focus inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md hover:bg-black/75 aria-pressed:border-white/70 aria-pressed:bg-black/80';
 	protected readonly muted = signal(true);
 	protected readonly liked = signal<ReadonlySet<string>>(new Set());
 	protected readonly saved = signal<ReadonlySet<string>>(new Set());
+	protected readonly shareNotice = signal<{ id: number; text: string } | null>(null);
 
 	constructor() {
 		if (!this._isBrowser) {
@@ -122,6 +123,27 @@ export class ShortsComponent {
 
 	protected toggleMore(title: string) {
 		this.expanded.update((current) => (current === title ? null : title));
+	}
+
+	protected async share(clip: Clip) {
+		this.shareNotice.set(null);
+		const url = new URL(`/movie/${clip.tmdbId}`, window.location.origin).href;
+
+		try {
+			if (navigator.share) {
+				await navigator.share({ title: this.title(clip), url });
+				return;
+			}
+
+			await navigator.clipboard.writeText(url);
+			this.shareNotice.set({ id: clip.tmdbId, text: 'Link copied' });
+		} catch (error) {
+			if (error instanceof DOMException && error.name === 'AbortError') {
+				return;
+			}
+
+			this.shareNotice.set({ id: clip.tmdbId, text: 'Could not share this movie' });
+		}
 	}
 
 	private _lang(): string {

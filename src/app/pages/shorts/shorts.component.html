@@ -6,24 +6,29 @@
 			>
 				<video
 					#video
-					class="absolute inset-0 size-full cursor-pointer object-cover"
+					class="absolute inset-0 size-full object-cover"
 					[src]="clip.video"
 					[attr.aria-label]="title(clip)"
 					loop
 					muted
 					playsinline
 					preload="metadata"
-					(click)="togglePlay(video)"
 				></video>
+				<button
+					class="absolute inset-0 size-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+					aria-label="Play or pause clip"
+					(click)="togglePlay(video)"
+					type="button"
+				></button>
 				<div
 					class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/50"
 					aria-hidden="true"
 				></div>
 
 				<!-- Title: small, at the top, opens the movie page. The topbar floats above it. -->
-				<div class="pointer-events-none absolute inset-x-3 top-[calc(var(--topbar-h,4.25rem)+0.25rem)] grid justify-items-start gap-1 pr-16">
+				<div class="pointer-events-none absolute left-3 right-auto top-[calc(var(--topbar-h,4.25rem)+0.25rem)] grid max-w-[calc(100%-1.5rem)] justify-items-start rounded-xl border border-white/20 bg-black/65 px-3 pb-2 text-white backdrop-blur-md">
 					<a
-						class="theme-focus pointer-events-auto rounded-md text-base font-semibold text-white drop-shadow hover:underline"
+						class="theme-focus pointer-events-auto inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-white drop-shadow hover:underline"
 						[routerLink]="['/movie', clip.tmdbId]"
 						>{{ title(clip) }}</a
 					>
@@ -31,59 +36,15 @@
 						{{ clip.year }} ·
 						<span [translate]="clip.genre">{{ clip.genre }}</span>
 					</p>
-					<p class="mt-1 rounded-full bg-black/40 px-2.5 py-0.5 text-[11px] font-semibold text-white" translate>
+					<p class="mt-1 text-[11px] font-medium text-white/85" translate>
 						Preview with sample data
 					</p>
 				</div>
 
-				<!-- Actions, on the video -->
-				<div class="absolute bottom-28 right-3 flex flex-col items-center gap-3">
-					<button
-						[class]="railButton"
-						[class.text-[var(--c-secondary)]]="liked().has(clip.title)"
-						[attr.aria-pressed]="liked().has(clip.title)"
-						aria-label="Like"
-						(click)="toggle(liked, clip.title)"
-						type="button"
-					>
-						<span class="material-symbols-outlined text-2xl" aria-hidden="true">favorite</span>
-					</button>
-					<button
-						[class]="railButton"
-						[class.text-[var(--c-accent)]]="saved().has(clip.title)"
-						[attr.aria-pressed]="saved().has(clip.title)"
-						aria-label="Add to watch list"
-						(click)="toggle(saved, clip.title)"
-						type="button"
-					>
-						<span class="material-symbols-outlined text-2xl" aria-hidden="true">bookmark_add</span>
-					</button>
-					<button [class]="railButton" aria-label="Share" type="button">
-						<span class="material-symbols-outlined text-2xl" aria-hidden="true">share</span>
-					</button>
-					<button
-						[class]="railButton"
-						[attr.aria-label]="muted() ? 'Turn sound on' : 'Turn sound off'"
-						(click)="toggleMute()"
-						type="button"
-					>
-						<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-							@if (muted()) {
-								<path d="m16 9.5 5 5m0-5-5 5" />
-							} @else {
-								<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
-							}
-						</svg>
-					</button>
-				</div>
-
-				<!-- Description, and the facts under "More" -->
-				@if (description(clip) || factsOf(clip).length) {
-					<div class="pointer-events-none absolute bottom-28 left-3 right-[4.5rem] max-h-[60%]">
-						<div
-							class="no-scrollbar pointer-events-auto max-h-full overflow-y-auto rounded-xl bg-black/65 px-3 py-2 text-white backdrop-blur-sm"
-						>
+				<div class="pointer-events-none absolute inset-x-3 bottom-24 flex max-h-[min(50%,calc(100%-14rem))] flex-col gap-2">
+					<!-- Description, and the facts under "More" -->
+					@if (description(clip) || factsOf(clip).length) {
+						<div class="pointer-events-auto min-h-0 overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-black/65 px-3 py-2 text-white backdrop-blur-md">
 							@if (description(clip)) {
 								<p class="text-sm leading-5 text-white/90" [class.line-clamp-2]="expanded() !== clip.title">
 									{{ description(clip) }}
@@ -126,8 +87,53 @@
 								}
 							</button>
 						</div>
+					}
+					@if (shareNotice(); as notice) {
+						@if (notice.id === clip.tmdbId) {
+							<p class="self-end rounded-full bg-black/75 px-3 py-1 text-xs text-white" role="status" [translate]="notice.text">{{ notice.text }}</p>
+						}
+					}
+					<div class="pointer-events-auto flex items-center justify-end gap-2 self-end">
+						<button
+							[class]="railButton"
+							[class.text-[var(--c-secondary)]]="liked().has(clip.title)"
+							[attr.aria-pressed]="liked().has(clip.title)"
+							aria-label="Like"
+							(click)="toggle(liked, clip.title)"
+							type="button"
+						>
+							<span class="material-symbols-outlined text-2xl" data-icon="favorite" aria-hidden="true"></span>
+						</button>
+						<button
+							[class]="railButton"
+							[class.text-[var(--c-accent)]]="saved().has(clip.title)"
+							[attr.aria-pressed]="saved().has(clip.title)"
+							aria-label="Add to watch list"
+							(click)="toggle(saved, clip.title)"
+							type="button"
+						>
+							<span class="material-symbols-outlined text-2xl" data-icon="bookmark_add" aria-hidden="true"></span>
+						</button>
+						<button [class]="railButton" aria-label="Share" (click)="share(clip)" type="button">
+							<span class="material-symbols-outlined text-2xl" data-icon="share" aria-hidden="true"></span>
+						</button>
+						<button
+							[class]="railButton"
+							[attr.aria-label]="muted() ? 'Turn sound on' : 'Turn sound off'"
+							(click)="toggleMute()"
+							type="button"
+						>
+							<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+								@if (muted()) {
+									<path d="m16 9.5 5 5m0-5-5 5" />
+								} @else {
+									<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
+								}
+							</svg>
+						</button>
 					</div>
-				}
+				</div>
 			</div>
 		</article>
 	}

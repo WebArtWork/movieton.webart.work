@@ -36,6 +36,12 @@
 			"image": "/seo/movie.jpg",
 			"imageAlt": "A cinematic film poster with a reel and a glass play symbol."
 		},
+		"/library": {
+			"title": "Movie Library",
+			"description": "Browse the Movieton movie catalog by genre and open a film to explore its story, cast, and viewing options.",
+			"image": "/seo/for-you.jpg",
+			"imageAlt": "Three illuminated cinema cards feature different fictional landscapes."
+		},
 		"/person": {
 			"title": "Actor Profile",
 			"description": "Biography, best known roles and the full filmography of an actor on Movieton.",

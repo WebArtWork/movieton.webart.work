@@ -1,0 +1,31 @@
+<section class="mx-auto max-w-[var(--container)] px-4 py-6 sm:px-6" aria-labelledby="library-title">
+	<h1 id="library-title" class="text-2xl font-semibold text-[var(--c-text-strong)]" translate>Movie library</h1>
+	<div class="my-4 flex flex-wrap gap-2" role="group" aria-label="Filter by genre">
+		@for (option of [null, ...genres]; track option) {
+			<button
+				class="theme-glass-button theme-focus theme-interactive min-h-11 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 text-sm font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)] aria-pressed:border-[var(--c-active-border)] aria-pressed:bg-[var(--c-active-surface)] aria-pressed:text-[var(--c-active-text)]"
+				[attr.aria-pressed]="genre() === option"
+				(click)="genre.set(option)"
+				type="button"
+			>
+				<span [translate]="option ?? 'All genres'">{{ option ?? 'All genres' }}</span>
+			</button>
+		}
+	</div>
+
+	<ul class="grid gap-3 lg:grid-cols-2">
+		@for (movie of movies(); track movie.tmdbId) {
+			<li
+				app-movie-row
+				class="theme-glass-card min-h-[132px] rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)] px-3 sm:px-4"
+				[title]="movie.title"
+				[link]="['/movie', movie.tmdbId]"
+				[poster]="movie.poster"
+				[tone]="movie.tone"
+				[description]="movie.description"
+			>
+				<span meta>{{ movie.year }} · <span [translate]="movie.genre">{{ movie.genre }}</span></span>
+			</li>
+		}
+	</ul>
+</section>

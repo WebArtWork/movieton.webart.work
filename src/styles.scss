@@ -34,14 +34,17 @@ body {
 }
 
 /* Share the material across app panels and package components using the theme tokens. */
+.theme-glass-card,
 :where(article, aside, section, div, a, button).bg-\[var\(--c-bg-secondary\)\].border {
 	background-image: var(--glass-wash);
 	backdrop-filter: blur(18px) saturate(120%);
 	box-shadow: var(--glass-rim);
 }
 
-:where(button, a).bg-\[var\(--c-primary\)\] {
-	background-image: linear-gradient(145deg, rgb(255 255 255 / 12%), transparent 75%);
+.theme-glass-button,
+:where(button, a).bg-\[var\(--c-primary\)\],
+:where(button, a).bg-\[var\(--c-bg-primary\)\].border {
+	background-image: linear-gradient(155deg, rgb(255 255 255 / 18%), transparent 52%, rgb(0 0 0 / 8%));
 	box-shadow: var(--glass-rim);
 }
 
@@ -143,6 +146,10 @@ body {
 	direction: ltr;
 	font-feature-settings: 'liga';
 	-webkit-font-smoothing: antialiased;
+}
+
+.material-symbols-outlined[data-icon]::before {
+	content: attr(data-icon);
 }
 
 /* Movie posters for the preview pages: gradients only, no real artwork. */

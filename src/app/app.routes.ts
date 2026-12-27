@@ -48,6 +48,9 @@ export const routes: Routes = [
 	pageRoute('for-you', 'For you', () =>
 		import('./pages/for-you/for-you.component').then((m) => m.ForYouComponent),
 	),
+	pageRoute('library', 'Library', () =>
+		import('./pages/library/library.component').then((m) => m.LibraryComponent),
+	),
 	...(['movie', 'tv'] as const).map((type) => ({
 		path: `${type}/:id`,
 		data: {

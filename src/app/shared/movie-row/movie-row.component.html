@@ -2,8 +2,8 @@
 	[class]="'poster poster--' + tone() + ' row-span-2 aspect-[2/3] h-[88px] overflow-hidden sm:row-span-1'"
 	aria-hidden="true"
 >
-	@if (poster()) {
-		<img class="size-full object-cover" [src]="poster()" alt="" loading="lazy" />
+	@if (poster() && failedPoster() !== poster()) {
+		<img class="size-full object-cover" [src]="poster()" alt="" loading="lazy" (error)="failedPoster.set(poster())" />
 	}
 </span>
 <div class="min-w-0">

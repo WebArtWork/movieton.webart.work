@@ -1,12 +1,12 @@
-import { booleanAttribute, Component, input } from '@angular/core';
+import { booleanAttribute, Component, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ReactionsComponent } from '../reactions/reactions.component';
 import { PosterTone } from '../sample-movies';
 
 /**
  * One movie as a list row: thumb, name, a meta line, a short description and the Watch reactions.
- * Used by For you and Find a movie. Put it on an `<li>` inside a `<ul>` or `<ol>`. Rows have a
- * fixed 120px height (For you's virtual scroll depends on it).
+ * Used by For you, Library, and Find a movie. Put it on an `<li>` inside a `<ul>` or `<ol>`.
+ * Card variants can grow beyond the default 120px row height.
  *
  * Projected content: an element with the `meta` attribute fills the line under the name; any
  * other content goes between the meta line and the description (Find a movie puts the quote there).
@@ -24,6 +24,7 @@ export class MovieRowComponent {
 	readonly title = input.required<string>();
 	/** Poster URL; the gradient tone shows until it loads, or when there is none. */
 	readonly poster = input('');
+	protected readonly failedPoster = signal('');
 	readonly tone = input<PosterTone>('b');
 	readonly description = input('');
 	/** Movie page link (for example `['/movie', 157336]`); a click anywhere on the row opens it. */
