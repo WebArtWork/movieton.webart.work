@@ -1,7 +1,8 @@
-<section class="mx-auto max-w-[var(--container)] px-4 py-6 sm:px-6" aria-labelledby="library-title">
-	<h1 id="library-title" class="text-2xl font-semibold text-[var(--c-text-strong)]" translate>Library</h1>
+<section class="mx-auto max-w-[var(--container)] px-4 py-4 sm:px-6" aria-labelledby="library-title">
+	<!-- The top bar already names the page; the heading stays for screen readers only. -->
+	<h1 id="library-title" class="sr-only" translate>Library</h1>
 
-	<div class="-mx-4 mt-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Library sections" (keydown)="onTabKey($event)">
+	<div class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Library sections" (keydown)="onTabKey($event)">
 		<div class="flex w-max gap-2">
 			@for (item of tabs; track item.id) {
 				<button
@@ -26,6 +27,9 @@
 	<div class="mt-4" [id]="'library-panel-' + tab()" role="tabpanel" [attr.aria-labelledby]="'library-tab-' + tab()" tabindex="0">
 		@let current = tab();
 		@switch (current) {
+			@case ('foryou') {
+				<app-library-for-you />
+			}
 			@case ('want') {
 				@if (list().length) {
 					<ul class="grid gap-3 lg:grid-cols-2">
@@ -89,34 +93,80 @@
 			}
 			@case ('browse') {
 				<div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by genre">
-					@for (option of [null, ...genres]; track option) {
+					@for (option of [null, ...browse.genres()]; track option?.id ?? 0) {
 						<button
 							class="theme-glass-button theme-focus theme-interactive min-h-11 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 text-sm font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)] aria-pressed:border-[var(--c-active-border)] aria-pressed:bg-[var(--c-active-surface)] aria-pressed:text-[var(--c-active-text)]"
-							[attr.aria-pressed]="genre() === option"
-							(click)="genre.set(option)"
+							[attr.aria-pressed]="browse.genreId() === (option?.id ?? null)"
+							(click)="browse.select(option?.id ?? null)"
 							type="button"
 						>
-							<span [translate]="option ?? 'All genres'">{{ option ?? 'All genres' }}</span>
+							@if (option) {
+								{{ option.name }}
+							} @else {
+								<span translate>All genres</span>
+							}
 						</button>
 					}
 				</div>
-				<ul class="grid gap-3 lg:grid-cols-2">
-					@for (movie of movies(); track movie.tmdbId) {
-						<li
-							app-movie-row
-							class="theme-glass-card rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)]"
-							[title]="movie.title"
-							[tmdbId]="movie.tmdbId"
-							[year]="movie.year"
-							[link]="['/movie', movie.tmdbId]"
-							[poster]="movie.poster"
-							[tone]="movie.tone"
-							[description]="movie.description"
-						>
-							<span meta>{{ movie.year }} · <span [translate]="movie.genre">{{ movie.genre }}</span></span>
-						</li>
+				@if (browse.failed() && !browse.movies().length) {
+					<p class="mb-3 text-sm text-[var(--c-text-muted)]" role="alert">
+						<span translate>Could not load the genres.</span>
+						<button class="theme-focus ml-1 underline" (click)="browse.retry()" type="button" translate>Try again</button>
+					</p>
+					<ul class="grid gap-3 lg:grid-cols-2">
+						@for (movie of sample; track movie.tmdbId) {
+							<li
+								app-movie-row
+								class="theme-glass-card rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)]"
+								[title]="movie.title"
+								[tmdbId]="movie.tmdbId"
+								[year]="movie.year"
+								[link]="['/movie', movie.tmdbId]"
+								[poster]="movie.poster"
+								[tone]="movie.tone"
+								[description]="movie.description"
+							>
+								<span meta>{{ movie.year }} · <span [translate]="movie.genre">{{ movie.genre }}</span></span>
+							</li>
+						}
+					</ul>
+				} @else {
+					<ul class="grid gap-3 lg:grid-cols-2" [attr.aria-busy]="browse.loading()">
+						@for (movie of browse.movies(); track movie.id) {
+							<li
+								app-movie-row
+								class="theme-glass-card rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)]"
+								[title]="movie.title"
+								[tmdbId]="movie.id"
+								[year]="movie.year"
+								[link]="['/movie', movie.id]"
+								[poster]="movie.poster"
+								[description]="movie.overview"
+							>
+								<span meta>{{ movie.year }}@if (movie.genres) { · {{ movie.genres }} }</span>
+							</li>
+						}
+					</ul>
+					@if (browse.loading()) {
+						<p class="mt-4 text-center text-sm text-[var(--c-text-muted)]" role="status" translate>Loading</p>
+					} @else if (browse.hasMore()) {
+						<div class="mt-4 flex justify-center">
+							<button
+								class="theme-glass-button theme-focus theme-interactive min-h-11 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-6 text-sm font-medium text-[var(--c-text-strong)]"
+								(click)="browse.more()"
+								type="button"
+								translate
+							>
+								Show more
+							</button>
+						</div>
+					} @else if (browse.failed()) {
+						<p class="mt-4 text-center text-sm text-[var(--c-text-muted)]" role="alert">
+							<span translate>Could not load the genres.</span>
+							<button class="theme-focus ml-1 underline" (click)="browse.more()" type="button" translate>Try again</button>
+						</p>
 					}
-				</ul>
+				}
 			}
 			@default never;
 		}

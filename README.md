@@ -14,7 +14,7 @@ Live domain: `movieton.webart.work`
 | Part | State |
 | --- | --- |
 | Landing page (`/`) | Done, English and Ukrainian |
-| App screens (`/search`, `/shorts`, `/for-you`, `/profile`) | Static previews with sample data, no logic |
+| App screens (`/search`, `/shorts`, `/library`, `/profile`) | Static previews with sample data, no logic |
 | Feedback panel | Works through our Firebase project once the setup below is done |
 | Subtitle database, speech to text, matching, accounts, suggestions | Not started |
 
@@ -59,16 +59,15 @@ The bottom menu has three places. The profile is reached from the icon in the to
 | Screen | Route | Purpose |
 | --- | --- | --- |
 | Find a movie | `/search` | Search by voice, video or text, plus recent searches |
-| Shorts | `/shorts` | A feed of short movie clips to swipe through, with like, save and share |
-| For you | `/for-you` | One virtual-scrolled list of suggested movies (thumb, name, short description, a Watch button that turns into thumbs up and two thumbs up reactions) |
+| Shorts | `/shorts` | A feed of YouTube trailers for the titles For you suggests, to swipe through, with like, save and share; trailers already seen are left out |
+| Library | `/library` | Tabs: For you (suggestions from what you watched and liked), Want to watch, Watched, a calendar of followed shows, and Browse by genre |
 | Profile | `/profile` | Account card with Google sign-in, counters, and the language and theme settings |
 
 How the areas connect:
 
-- A search leads to Results. Any result can be saved, and saved movies live in For you.
-- A clip in Shorts can be saved the same way.
-- Likes, saves and searches feed For you, and the Shorts feed is meant to fit the user's taste
-  better over time.
+- A search result can be saved to Want to watch or marked watched, and both live in the Library. What you watch and like shapes the For you tab.
+- A trailer in Shorts can be saved the same way. The Shorts feed follows For you, and titles you have
+  seen there (kept on the device) or already have in the Library do not come back.
 
 ---
 
@@ -96,7 +95,8 @@ Open questions to settle before building:
 
 - Where subtitles come from and under which license
 - How scores are calculated and what counts as a match worth showing
-- Where clips for Shorts come from, and the rights for them
+- Shorts plays trailers from TMDB's YouTube links in YouTube's embedded player; whether covering
+  that player with a swipe layer fits YouTube's terms is still to be confirmed
 - Which platforms launch first (the app is a mobile app, platforms are not announced)
 - What is stored for guests and for signed in users
 
@@ -121,7 +121,7 @@ npm run build      # production prerender plus the SEO files
 src/app/
   layouts/topbar    logo, current page name, profile icon (sticky)
   layouts/footer    pinned rounded menu on every page; full footer on the landing page only
-  pages/            landing, search, shorts, for-you, profile, not-found
+  pages/            landing, search, shorts, library (with For you), profile, not-found
   shared/           settings card (language and theme), sample movie data
 src/i18n/           shared translations
 src/i18n/landing/   landing page translations

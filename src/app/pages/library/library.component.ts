@@ -1,13 +1,16 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { TranslateDirective } from '@wawjs/ngx-translate';
+import { BrowseService } from '../../feature/library/browse.service';
 import { LibraryItem, LibraryService } from '../../feature/library/library.service';
 import { MovieRowComponent } from '../../shared/movie-row/movie-row.component';
-import { CatalogMovie, SAMPLE_CATALOG } from '../../shared/sample-movies';
+import { SAMPLE_CATALOG } from '../../shared/sample-movies';
 import { LibraryCalendarComponent } from './library-calendar.component';
+import { LibraryForYouComponent } from './library-for-you.component';
 
-type Tab = 'want' | 'watched' | 'calendar' | 'browse';
+type Tab = 'foryou' | 'want' | 'watched' | 'calendar' | 'browse';
 
 const TABS: readonly { id: Tab; label: string }[] = [
+	{ id: 'foryou', label: 'For you' },
 	{ id: 'want', label: 'Want to watch' },
 	{ id: 'watched', label: 'Watched' },
 	{ id: 'calendar', label: 'Calendar' },
@@ -15,19 +18,21 @@ const TABS: readonly { id: Tab; label: string }[] = [
 ];
 
 /**
- * The user's own library in tabs: titles to watch, titles watched, a calendar of tracked shows and
- * the catalog to browse by genre. The first three read LibraryService.
+ * The user's own library in tabs: what to watch next (For you), titles to watch, titles watched, a
+ * calendar of tracked shows and the catalog to browse by genre. All but Browse read LibraryService.
  */
 @Component({
-	imports: [LibraryCalendarComponent, MovieRowComponent, TranslateDirective],
+	imports: [LibraryCalendarComponent, LibraryForYouComponent, MovieRowComponent, TranslateDirective],
 	templateUrl: './library.component.html',
 })
 export class LibraryComponent {
 	private readonly _library = inject(LibraryService);
+	protected readonly browse = inject(BrowseService);
 
 	protected readonly tabs = TABS;
-	protected readonly tab = signal<Tab>(this._library.wantList().length || this._library.watchedList().length ? 'want' : 'browse');
+	protected readonly tab = signal<Tab>('foryou');
 	protected readonly counts = computed<Record<Tab, number | null>>(() => ({
+		foryou: null,
 		want: this._library.wantList().length,
 		watched: this._library.watchedList().length,
 		calendar: null,
@@ -37,13 +42,16 @@ export class LibraryComponent {
 		this.tab() === 'watched' ? this._library.watchedList() : this._library.wantList(),
 	);
 
-	protected readonly genres = [...new Set(SAMPLE_CATALOG.map((movie) => movie.genre))].sort();
-	protected readonly genre = signal<CatalogMovie['genre'] | null>(null);
-	protected readonly movies = computed(() => {
-		const genre = this.genre();
+	/** Offline fallback for Browse: the sample catalog and its few genres. */
+	protected readonly sample = SAMPLE_CATALOG;
 
-		return genre ? SAMPLE_CATALOG.filter((movie) => movie.genre === genre) : SAMPLE_CATALOG;
-	});
+	constructor() {
+		effect(() => {
+			if (this.tab() === 'browse') {
+				this.browse.start();
+			}
+		});
+	}
 
 	/** Arrow keys move between tabs, like any tab list. */
 	protected onTabKey(event: KeyboardEvent) {

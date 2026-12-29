@@ -31,6 +31,15 @@ export class FooterComponent {
 		),
 		{ initialValue: true },
 	);
+	/** On /shorts the page fills the screen; held sideways, the menu stands on the right edge instead of the bottom. */
+	protected readonly isShorts = toSignal(
+		this._router.events.pipe(
+			filter((event) => event instanceof NavigationEnd),
+			startWith(null),
+			map(() => this._router.url.split(/[?#]/)[0] === '/shorts'),
+		),
+		{ initialValue: false },
+	);
 	protected readonly company = companyProfile;
 	protected readonly currentYear = new Date().getFullYear();
 	protected readonly isAdminMode = toSignal(
@@ -43,9 +52,8 @@ export class FooterComponent {
 	);
 	/** The page links shown as the rounded menu. */
 	private readonly _regularPages: FooterPageLink[] = [
-		{ label: 'For you', path: '/for-you', icon: 'auto_awesome' },
-		{ label: 'Shorts', path: '/shorts', icon: 'smart_display' },
 		{ label: 'Library', path: '/library', icon: 'format_list_numbered' },
+		{ label: 'Shorts', path: '/shorts', icon: 'smart_display' },
 		{ label: 'Search', path: '/search', icon: 'graphic_eq' },
 	];
 	protected readonly pages = computed(() => this.isAdminMode() ? ADMIN_NAVIGATION : this._regularPages);
