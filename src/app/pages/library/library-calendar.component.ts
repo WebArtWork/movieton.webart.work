@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, computed, DestroyRef, effect, inject, PLATFORM_ID, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService, TranslateDirective } from '@wawjs/ngx-translate';
 import { isoDay as iso, LibraryService } from '../../feature/library/library.service';
@@ -29,7 +30,7 @@ export class LibraryCalendarComponent {
 	protected readonly loading = this._shows.loading;
 	protected readonly failed = this._shows.failed;
 	protected readonly tracked = this._library.trackedShows;
-	/** Today in the user's time zone; Today refreshes it, so a page left open past midnight catches up. */
+	/** Today in the user's time zone; a timer and the Today button keep it current. */
 	protected readonly today = signal(iso(new Date()));
 	protected readonly month = signal(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
 	protected readonly selected = signal(iso(new Date()));
@@ -74,6 +75,20 @@ export class LibraryCalendarComponent {
 	protected readonly dayEntries = computed(() => this._shows.calendar().filter((entry) => entry.date === this.selected()));
 
 	constructor() {
+		if (isPlatformBrowser(inject(PLATFORM_ID))) {
+			// A page left open past midnight moves its today marker (and reloads, so new air dates show).
+			const timer = setInterval(() => {
+				const day = iso(new Date());
+
+				if (day !== this.today()) {
+					this.today.set(day);
+					void this._shows.load(this._language());
+				}
+			}, 60_000);
+
+			inject(DestroyRef).onDestroy(() => clearInterval(timer));
+		}
+
 		effect(() => {
 			const language = this._language();
 
