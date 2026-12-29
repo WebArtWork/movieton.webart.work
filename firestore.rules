@@ -50,7 +50,7 @@ service cloud.firestore {
           && (d.year == null || d.year is int)
           && (d.status == null || d.status in ['want', 'watched'])
           && (d.reaction == null || d.reaction in ['like', 'super'])
-          && d.episodes is list && d.episodes.size() <= 2000
+          && d.episodes is list && d.episodes.size() <= 20000
           && d.updatedAt is number;
       }
 

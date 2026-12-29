@@ -53,6 +53,11 @@ function parseItem(value: unknown): LibraryItem | null {
 	};
 }
 
+/** `YYYY-MM-DD` in the user's own time zone; the calendar and the episode lists share it. */
+export function isoDay(date: Date): string {
+	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 function isEmpty(item: LibraryItem): boolean {
 	return !item.status && !item.reaction && !item.episodes.length;
 }

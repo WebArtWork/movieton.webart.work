@@ -111,8 +111,8 @@
 											? 'border-transparent bg-[var(--c-bg-secondary)] text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]'
 											: 'border-transparent text-[var(--c-text-muted)] opacity-50 hover:bg-[var(--c-bg-secondary)]'
 								"
-								[class.ring-1]="cell.date === today"
-								[class.ring-[var(--c-primary)]]="cell.date === today"
+								[class.ring-1]="cell.date === today()"
+								[class.ring-[var(--c-primary)]]="cell.date === today()"
 								[attr.aria-label]="label(cell)"
 								[attr.aria-pressed]="selected() === cell.date"
 								(click)="selected.set(cell.date)"

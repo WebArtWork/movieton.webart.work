@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService, TranslateDirective } from '@wawjs/ngx-translate';
-import { LibraryService } from '../../feature/library/library.service';
+import { isoDay as iso, LibraryService } from '../../feature/library/library.service';
 import { CalendarEntry, ShowProgress, ShowProgressService } from '../../feature/library/show-progress.service';
 
 interface Cell {
@@ -9,11 +9,6 @@ interface Cell {
 	day: number;
 	inMonth: boolean;
 	entries: CalendarEntry[];
-}
-
-/** `YYYY-MM-DD` in the user's own time zone. */
-function iso(date: Date): string {
-	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 /**
@@ -34,9 +29,10 @@ export class LibraryCalendarComponent {
 	protected readonly loading = this._shows.loading;
 	protected readonly failed = this._shows.failed;
 	protected readonly tracked = this._library.trackedShows;
-	protected readonly today = iso(new Date());
+	/** Today in the user's time zone; Today refreshes it, so a page left open past midnight catches up. */
+	protected readonly today = signal(iso(new Date()));
 	protected readonly month = signal(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-	protected readonly selected = signal(this.today);
+	protected readonly selected = signal(iso(new Date()));
 	protected readonly locale = computed(() => (this._language() === 'ua' ? 'uk' : 'en'));
 
 	protected readonly monthTitle = computed(() =>
@@ -97,7 +93,8 @@ export class LibraryCalendarComponent {
 		const now = new Date();
 
 		this.month.set(new Date(now.getFullYear(), now.getMonth(), 1));
-		this.selected.set(this.today);
+		this.today.set(iso(now));
+		this.selected.set(iso(now));
 	}
 
 	protected label(cell: Cell): string {

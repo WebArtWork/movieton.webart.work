@@ -46,6 +46,11 @@ export class ForYouComponent {
 	protected readonly personal = this._recommendations.personal;
 	protected readonly loading = this._recommendations.loading;
 	protected readonly rows = computed<Row[]>(() => {
+		// Nothing to act on while the personal list is on its way, so no row moves when it arrives.
+		if (!this._library.ready() || this._recommendations.loading()) {
+			return [];
+		}
+
 		const owned = this._owned();
 		const personal: Row[] = this._recommendations
 			.list()

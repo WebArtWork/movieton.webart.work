@@ -5,7 +5,7 @@
 				[class]="'poster poster--' + clip.tone + ' relative h-full w-full min-w-0 touch-pan-y overflow-hidden !rounded-none sm:aspect-[9/16] sm:w-auto'"
 				(pointerdown)="swipeStart($event)"
 				(pointerup)="swipeEnd($event, clip)"
-				(pointercancel)="swipeCancel()"
+				(pointercancel)="swipeCancel($event)"
 			>
 				<video
 					#video

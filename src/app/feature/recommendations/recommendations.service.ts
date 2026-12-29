@@ -1,4 +1,5 @@
-import { inject, Service, signal } from '@angular/core';
+import { effect, inject, Service, signal, untracked } from '@angular/core';
+import { AuthService } from '../auth/auth.service';
 import { LibraryItem, LibraryService, MediaType } from '../library/library.service';
 import { TMDB_IMAGES, tmdbGet, tmdbLanguage } from '../tmdb/tmdb';
 
@@ -59,14 +60,31 @@ function weightOf(item: LibraryItem): number {
 @Service()
 export class RecommendationsService {
 	private readonly _library = inject(LibraryService);
+	private readonly _auth = inject(AuthService);
 	private readonly _seedData = new Map<string, Promise<TmdbSeed>>();
 	private _lastSignature = '';
+	/** Identifies the latest refresh; an older one that finishes later changes nothing. */
+	private _run = 0;
 
 	readonly list = signal<Recommendation[]>([]);
 	/** True while the first suggestions are loading. */
 	readonly loading = signal(false);
 	/** True when the list comes from the user's own library, not the sample catalog. */
 	readonly personal = signal(false);
+
+	constructor() {
+		// Suggestions belong to one account: a different user (or none) starts from nothing.
+		effect(() => {
+			this._auth.user()?.id;
+			untracked(() => {
+				this._run++;
+				this._lastSignature = '';
+				this.list.set([]);
+				this.personal.set(false);
+				this.loading.set(false);
+			});
+		});
+	}
 
 	/** Rebuild the list when the library or the app language changed since the last call. */
 	async refresh(language: string) {
@@ -76,13 +94,16 @@ export class RecommendationsService {
 			.map((item) => ({ item, weight: weightOf(item) }))
 			.sort((a, b) => b.weight - a.weight || b.item.updatedAt - a.item.updatedAt)
 			.slice(0, SEEDS);
-		const signature = `${language}|${seeds.map(({ item, weight }) => `${item.type}-${item.id}:${weight}`).join(',')}`;
+		// Titles already in the library are left out of the result, so they are part of what it depends on.
+		const owned = [...this._library.owned()].sort().join(',');
+		const signature = `${language}|${seeds.map(({ item, weight }) => `${item.type}-${item.id}:${weight}`).join(',')}|${owned}`;
 
 		if (signature === this._lastSignature) {
 			return;
 		}
 
 		this._lastSignature = signature;
+		const run = ++this._run;
 
 		if (!seeds.length) {
 			this.list.set([]);
@@ -97,23 +118,30 @@ export class RecommendationsService {
 				seeds.map(async ({ item, weight }) => ({ item, weight, data: await this._seed(item, language) })),
 			);
 
-			if (signature !== this._lastSignature) {
+			if (run !== this._run) {
 				return;
 			}
 
-			const result = await this._rank(loaded, language);
+			const { list, incomplete } = await this._rank(loaded, language);
 
-			if (signature === this._lastSignature) {
-				this.list.set(result);
-				this.personal.set(result.length > 0);
+			if (run === this._run) {
+				this.list.set(list);
+				this.personal.set(list.length > 0);
+
+				// A failed lookup keeps what was found but is tried again on the next visit.
+				if (incomplete) {
+					this._lastSignature = '';
+				}
 			}
 		} catch {
-			// TMDB unreachable: the page keeps showing the sample list.
-			if (signature === this._lastSignature) {
+			// TMDB unreachable: the page keeps showing the sample list, and the next visit tries again.
+			if (run === this._run) {
 				this._lastSignature = '';
 			}
 		} finally {
-			this.loading.set(false);
+			if (run === this._run) {
+				this.loading.set(false);
+			}
 		}
 	}
 
@@ -133,7 +161,8 @@ export class RecommendationsService {
 		return request;
 	}
 
-	private async _rank(seeds: Signals[], language: string): Promise<Recommendation[]> {
+	private async _rank(seeds: Signals[], language: string): Promise<{ list: Recommendation[]; incomplete: boolean }> {
+		let incomplete = false;
 		const candidates = new Map<string, Recommendation>();
 		const owned = this._library.owned();
 
@@ -208,7 +237,11 @@ export class RecommendationsService {
 		const discover = (extra: Record<string, string>) =>
 			tmdbGet<{ results?: TmdbResult[] }>('/discover/movie', { ...params, ...extra }).then(
 				(response) => response.results?.slice(0, 8) ?? [],
-				() => [] as TmdbResult[],
+				() => {
+					incomplete = true;
+
+					return [] as TmdbResult[];
+				},
 			);
 
 		const [byPerson, byTags] = await Promise.all([
@@ -229,6 +262,6 @@ export class RecommendationsService {
 			add(result, 'movie', tagWeight, { kind: 'tags', tags: tagNames.slice(0, 3) });
 		}
 
-		return [...candidates.values()].sort((a, b) => b.score - a.score).slice(0, 40);
+		return { list: [...candidates.values()].sort((a, b) => b.score - a.score).slice(0, 40), incomplete };
 	}
 }

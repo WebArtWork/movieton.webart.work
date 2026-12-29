@@ -10,7 +10,7 @@ import { LibraryService, MovieRef, Reaction } from '../../feature/library/librar
 @Component({
 	selector: 'app-library-actions',
 	templateUrl: './library-actions.component.html',
-	host: { class: 'flex flex-wrap items-center gap-1.5' },
+	host: { class: 'flex flex-wrap items-center gap-1 sm:gap-1.5' },
 })
 export class LibraryActionsComponent {
 	private readonly _library = inject(LibraryService);

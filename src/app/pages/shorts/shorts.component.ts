@@ -70,7 +70,7 @@ export class ShortsComponent {
 	/** A short confirmation after a swipe or a button, shown on the clip. */
 	protected readonly notice = signal<{ id: number; text: string; side: 'left' | 'right' | 'center' } | null>(null);
 	private _noticeTimer?: ReturnType<typeof setTimeout>;
-	private _swipe: { x: number; y: number } | null = null;
+	private _swipe: { x: number; y: number; id: number } | null = null;
 	private _swipedAt = 0;
 	protected readonly shareNotice = signal<{ id: number; text: string } | null>(null);
 
@@ -243,22 +243,28 @@ export class ShortsComponent {
 		this._library.react(this.ref(clip), 'like');
 	}
 
+	/** A swipe belongs to the pointer that started it; a second finger is ignored. */
 	protected swipeStart(event: PointerEvent) {
-		this._swipe = { x: event.clientX, y: event.clientY };
+		if (!this._swipe) {
+			this._swipe = { x: event.clientX, y: event.clientY, id: event.pointerId };
+		}
 	}
 
-	protected swipeCancel() {
-		this._swipe = null;
+	protected swipeCancel(event: PointerEvent) {
+		if (this._swipe?.id === event.pointerId) {
+			this._swipe = null;
+		}
 	}
 
 	/** Left means watched, right means want to watch. A mostly vertical move is the feed scrolling. */
 	protected swipeEnd(event: PointerEvent, clip: Clip) {
 		const start = this._swipe;
-		this._swipe = null;
 
-		if (!start) {
+		if (!start || start.id !== event.pointerId) {
 			return;
 		}
+
+		this._swipe = null;
 
 		const dx = event.clientX - start.x;
 		const dy = event.clientY - start.y;

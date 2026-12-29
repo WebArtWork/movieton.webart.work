@@ -153,6 +153,9 @@
 						<li
 							app-movie-row
 							[title]="credit.title"
+							[tmdbId]="credit.id"
+							[mediaType]="credit.type"
+							[year]="credit.year"
 							[poster]="credit.poster"
 							[description]="credit.overview"
 							[link]="['/', credit.type, credit.id]"

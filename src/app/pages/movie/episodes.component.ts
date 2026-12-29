@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { LanguageService, TranslateDirective } from '@wawjs/ngx-translate';
-import { episodeKey, LibraryService, MovieRef } from '../../feature/library/library.service';
+import { episodeKey, isoDay, LibraryService, MovieRef } from '../../feature/library/library.service';
 import { Episode, ShowProgressService } from '../../feature/library/show-progress.service';
 
 /**
@@ -23,7 +23,7 @@ export class EpisodesComponent {
 	protected readonly season = signal(0);
 	protected readonly episodes = signal<Episode[]>([]);
 	protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
-	protected readonly today = new Date().toISOString().slice(0, 10);
+	protected readonly today = isoDay(new Date());
 	protected readonly seasonNumbers = computed(() => Array.from({ length: this.seasons() }, (_, index) => index + 1));
 	private readonly _watched = computed(() => new Set(this._library.item(this.show())?.episodes ?? []));
 	protected readonly watchedCount = computed(
