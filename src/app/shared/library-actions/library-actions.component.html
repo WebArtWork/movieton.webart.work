@@ -1,0 +1,63 @@
+@let base = 'theme-interactive theme-focus inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-full border border-[var(--c-border)] text-sm font-medium hover:bg-[var(--c-bg-tertiary)] sm:h-10 sm:min-w-10';
+@let off = 'bg-[var(--c-bg-primary)] text-[var(--c-text-muted)]';
+@let on = 'border-[var(--c-primary)] text-[var(--c-primary)]';
+@let pad = labels() ? 'px-4' : 'px-1.5 sm:px-2';
+
+<button
+	[class]="base + ' ' + pad + ' ' + (want() ? on : off)"
+	[attr.aria-pressed]="want()"
+	[attr.aria-label]="labels() ? null : wantLabel()"
+	(click)="toggle('want')"
+	type="button"
+>
+	<svg class="size-5" viewBox="0 0 24 24" [attr.fill]="want() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" />
+	</svg>
+	@if (labels()) {
+		<span>{{ wantLabel() }}</span>
+	}
+</button>
+<button
+	[class]="base + ' ' + pad + ' ' + (watched() ? on : off)"
+	[attr.aria-pressed]="watched()"
+	[attr.aria-label]="labels() ? null : watchedLabel()"
+	(click)="toggle('watched')"
+	type="button"
+>
+	<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<circle cx="12" cy="12" r="9" [attr.fill]="watched() ? 'currentColor' : 'none'" [attr.fill-opacity]="watched() ? 0.18 : 0" />
+		<path d="m8 12.5 3 3 5-6" />
+	</svg>
+	@if (labels()) {
+		<span>{{ watchedLabel() }}</span>
+	}
+</button>
+@if (watched()) {
+	<button
+		[class]="base + ' px-1.5 sm:px-2 ' + (reaction() === 'like' ? on : off)"
+		[attr.aria-pressed]="reaction() === 'like'"
+		[attr.aria-label]="likeLabel()"
+		(click)="react('like')"
+		type="button"
+	>
+		<svg class="size-5" viewBox="0 0 24 24" [attr.fill]="reaction() === 'like' ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M7 10v12" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+		</svg>
+	</button>
+	<button
+		[class]="base + ' px-1 sm:px-2 ' + (reaction() === 'super' ? on : off)"
+		[attr.aria-pressed]="reaction() === 'super'"
+		[attr.aria-label]="loveLabel()"
+		(click)="react('super')"
+		type="button"
+	>
+		<svg class="h-5 w-7 sm:w-8" viewBox="0 0 38 26" [attr.fill]="reaction() === 'super' ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<g transform="translate(0 3) scale(0.82)">
+				<path d="M7 10v12" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+			</g>
+			<g transform="translate(15 0) scale(0.95)">
+				<path d="M7 10v12" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+			</g>
+		</svg>
+	</button>
+}

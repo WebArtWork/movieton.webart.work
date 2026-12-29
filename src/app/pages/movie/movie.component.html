@@ -74,7 +74,7 @@
 								</span>
 							</p>
 						}
-						<app-reactions [title]="m.title" />
+						<app-library-actions [movie]="{ id: m.id, type: m.type, title: m.title, poster: m.poster, year: m.year }" labels />
 						@if (m.trailer) {
 							<a
 								class="theme-interactive theme-focus inline-flex h-11 items-center gap-2 rounded-full bg-[var(--c-primary)] px-5 text-sm font-semibold text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)]"
@@ -146,6 +146,10 @@
 					</dl>
 				}
 			</section>
+
+			@if (m.type === 'tv' && m.seasons) {
+				<app-episodes [show]="{ id: m.id, type: m.type, title: m.title, poster: m.poster, year: m.year }" [seasons]="m.seasons" />
+			}
 
 			@if (m.cast.length) {
 				<section aria-labelledby="cast-title">

@@ -8,10 +8,10 @@ import {
 	inject,
 	PLATFORM_ID,
 	signal,
-	WritableSignal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService, TranslateDirective } from '@wawjs/ngx-translate';
+import { LibraryService, LibraryStatus, MovieRef } from '../../feature/library/library.service';
 import { MovieDetails, MovieDetailsService } from '../../feature/movie/movie-details.service';
 import { MovieFact, MovieFactsService } from '../../feature/movie/movie-facts.service';
 import { SAMPLE_CATALOG, sampleMovies } from '../../shared/sample-movies';
@@ -27,13 +27,20 @@ const VIDEOS: Record<string, string> = {
 const CLIPS = sampleMovies('Interstellar', 'Contact', 'Gravity', 'Arrival').map((movie) => {
 	const catalog = SAMPLE_CATALOG.find((item) => item.title === movie.title);
 
-	return { ...movie, video: VIDEOS[movie.title], tmdbId: catalog?.tmdbId ?? 0, description: catalog?.description ?? '' };
+	return {
+		...movie,
+		video: VIDEOS[movie.title],
+		tmdbId: catalog?.tmdbId ?? 0,
+		description: catalog?.description ?? '',
+		poster: catalog?.poster ?? '',
+	};
 });
 
 type Clip = (typeof CLIPS)[number];
 
 /**
- * Preview of the Shorts feed: one clip per screen, swipe or scroll to the next.
+ * Preview of the Shorts feed: one clip per screen. Swipe up or down for the previous or next clip;
+ * swipe left to mark it watched and right to save it to watch later (the buttons do the same).
  * The feed fills the whole screen. The topbar (see TopbarComponent) and the page menu float over the
  * video, and so do the actions. Each clip has a small title that opens the movie page, a short
  * description and, under "More", facts from TMDB, Wikipedia and AI (see MovieFactsService).
@@ -48,6 +55,7 @@ export class ShortsComponent {
 	private readonly _isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 	private readonly _details = inject(MovieDetailsService);
 	private readonly _facts = inject(MovieFactsService);
+	private readonly _library = inject(LibraryService);
 	protected readonly language = inject(LanguageService).language;
 
 	protected readonly clips = CLIPS;
@@ -59,8 +67,11 @@ export class ShortsComponent {
 	protected readonly railButton =
 		'theme-glass-button theme-focus inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md hover:bg-black/75 aria-pressed:border-white/70 aria-pressed:bg-black/80';
 	protected readonly muted = signal(true);
-	protected readonly liked = signal<ReadonlySet<string>>(new Set());
-	protected readonly saved = signal<ReadonlySet<string>>(new Set());
+	/** A short confirmation after a swipe or a button, shown on the clip. */
+	protected readonly notice = signal<{ id: number; text: string; side: 'left' | 'right' | 'center' } | null>(null);
+	private _noticeTimer?: ReturnType<typeof setTimeout>;
+	private _swipe: { x: number; y: number; id: number } | null = null;
+	private _swipedAt = 0;
 	protected readonly shareNotice = signal<{ id: number; text: string } | null>(null);
 
 	constructor() {
@@ -201,6 +212,10 @@ export class ShortsComponent {
 	}
 
 	protected togglePlay(video: HTMLVideoElement) {
+		if (Date.now() - this._swipedAt < 400) {
+			return;
+		}
+
 		if (video.paused) {
 			void video.play().catch(() => undefined);
 		} else {
@@ -208,15 +223,69 @@ export class ShortsComponent {
 		}
 	}
 
-	protected toggle(set: WritableSignal<ReadonlySet<string>>, title: string) {
-		set.update((current) => {
-			const next = new Set(current);
+	protected ref(clip: Clip): MovieRef {
+		return { id: clip.tmdbId, type: 'movie', title: this.title(clip), poster: clip.poster, year: clip.year };
+	}
 
-			if (!next.delete(title)) {
-				next.add(title);
-			}
+	protected status(clip: Clip): LibraryStatus | null {
+		return this._library.item({ id: clip.tmdbId, type: 'movie' })?.status ?? null;
+	}
 
-			return next;
-		});
+	protected liked(clip: Clip): boolean {
+		return this._library.item({ id: clip.tmdbId, type: 'movie' })?.reaction === 'like';
+	}
+
+	protected toggleStatus(clip: Clip, status: LibraryStatus) {
+		this._library.toggleStatus(this.ref(clip), status);
+	}
+
+	protected like(clip: Clip) {
+		this._library.react(this.ref(clip), 'like');
+	}
+
+	/** A swipe belongs to the pointer that started it; a second finger is ignored. */
+	protected swipeStart(event: PointerEvent) {
+		if (!this._swipe) {
+			this._swipe = { x: event.clientX, y: event.clientY, id: event.pointerId };
+		}
+	}
+
+	protected swipeCancel(event: PointerEvent) {
+		if (this._swipe?.id === event.pointerId) {
+			this._swipe = null;
+		}
+	}
+
+	/** Left means watched, right means want to watch. A mostly vertical move is the feed scrolling. */
+	protected swipeEnd(event: PointerEvent, clip: Clip) {
+		const start = this._swipe;
+
+		if (!start || start.id !== event.pointerId) {
+			return;
+		}
+
+		this._swipe = null;
+
+		const dx = event.clientX - start.x;
+		const dy = event.clientY - start.y;
+
+		if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) {
+			return;
+		}
+
+		this._swipedAt = Date.now();
+		const status: LibraryStatus = dx < 0 ? 'watched' : 'want';
+
+		if (this.status(clip) !== status) {
+			this._library.toggleStatus(this.ref(clip), status);
+		}
+
+		this._announce(clip, dx < 0 ? 'Marked as watched' : 'Saved to want to watch', dx < 0 ? 'left' : 'right');
+	}
+
+	private _announce(clip: Clip, text: string, side: 'left' | 'right' | 'center') {
+		clearTimeout(this._noticeTimer);
+		this.notice.set({ id: clip.tmdbId, text, side });
+		this._noticeTimer = setTimeout(() => this.notice.set(null), 1600);
 	}
 }

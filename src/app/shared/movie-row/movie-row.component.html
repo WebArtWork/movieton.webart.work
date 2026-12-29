@@ -1,13 +1,11 @@
-<span
-	[class]="'poster poster--' + tone() + ' row-span-2 aspect-[2/3] h-[88px] overflow-hidden sm:row-span-1'"
-	aria-hidden="true"
->
+<!-- The poster is attached to the card frame: full height, flush left, clipped by the card's rounded corners. -->
+<span [class]="'poster poster--' + tone() + ' block h-full w-[101px] shrink-0 overflow-hidden !rounded-none'" aria-hidden="true">
 	@if (poster() && failedPoster() !== poster()) {
 		<img class="size-full object-cover" [src]="poster()" alt="" loading="lazy" (error)="failedPoster.set(poster())" />
 	}
 </span>
-<div class="min-w-0">
-	<h2 class="truncate text-base font-semibold text-[var(--c-text-strong)]">
+<div class="flex min-h-0 min-w-0 flex-col px-3 py-2">
+	<h2 class="truncate text-base font-semibold leading-6 text-[var(--c-text-strong)]">
 		@if (link(); as to) {
 			<!-- The link stretches over the whole row, so a click anywhere on it opens the movie. -->
 			<a
@@ -20,7 +18,7 @@
 			{{ title() }}
 		}
 	</h2>
-	<p class="truncate text-xs text-[var(--c-text-muted)]">
+	<p class="truncate text-xs leading-4 text-[var(--c-text-muted)]">
 		<ng-content select="[meta]" />
 	</p>
 	<ng-content />
@@ -32,6 +30,8 @@
 			{{ description() }}
 		</p>
 	}
+	@if (ref(); as movie) {
+		<!-- Sits above the stretched link, so the actions never open the movie. -->
+		<app-library-actions class="relative z-10 mt-auto pt-1" [movie]="movie" />
+	}
 </div>
-<!-- Sits above the stretched link, so Watch and the reactions never open the movie. -->
-<app-reactions class="relative z-10 col-start-2 mt-2 sm:col-start-3 sm:mt-0" [title]="title()" />

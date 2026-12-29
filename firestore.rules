@@ -36,6 +36,34 @@ service cloud.firestore {
       );
     }
 
+    // Each user's own library (want to watch, watched, reactions, episodes). Only Google-signed-in
+    // owners read and write it; the document id is `movie-<tmdbId>` or `tv-<tmdbId>`.
+    match /users/{uid}/library/{itemId} {
+      function validLibraryItem() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['id', 'type', 'title', 'poster', 'year', 'status', 'reaction', 'episodes', 'updatedAt'])
+          && d.id is int
+          && d.type in ['movie', 'tv']
+          && itemId == d.type + '-' + string(d.id)
+          && d.title is string && d.title.size() <= 300
+          && d.poster is string && d.poster.size() <= 500
+          && (d.year == null || d.year is int)
+          && (d.status == null || d.status in ['want', 'watched'])
+          && (d.reaction == null || d.reaction in ['like', 'super'])
+          && d.episodes is list && d.episodes.size() <= 20000
+          && d.updatedAt is number;
+      }
+
+      function isOwner() {
+        return request.auth != null
+          && request.auth.uid == uid
+          && request.auth.token.get('firebase', {}).get('sign_in_provider', '') == 'google.com';
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner() && validLibraryItem();
+    }
+
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow list: if isAdmin();

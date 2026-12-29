@@ -1,0 +1,163 @@
+@if (!tracked().length) {
+	<p class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 text-sm text-[var(--c-text)]" translate>
+		Save a TV series, or tick off its episodes on its page, and its episodes show up here.
+	</p>
+} @else {
+	@if (failed()) {
+		<p class="mb-4 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-4 text-sm text-[var(--c-text)]" role="alert" translate>
+			Could not load the episodes. Check your connection and try again later.
+		</p>
+	}
+
+	<h2 class="text-lg font-semibold text-[var(--c-text-strong)]" translate>Up next</h2>
+	@if (loading() && !progress().length) {
+		<p class="mt-3 text-sm text-[var(--c-text-muted)]" role="status" translate>Loading your shows</p>
+	}
+	<ul class="mt-3 grid gap-3 lg:grid-cols-2">
+		@for (show of progress(); track show.item.id) {
+			<li class="theme-glass-card grid gap-2 rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)] p-4">
+				<div class="flex items-start justify-between gap-3">
+					<h3 class="min-w-0 truncate text-base font-semibold text-[var(--c-text-strong)]">
+						<a class="theme-focus rounded outline-none" [routerLink]="['/tv', show.item.id]">{{ show.item.title }}</a>
+					</h3>
+					@if (show.nextToWatch; as next) {
+						<button
+							class="theme-interactive theme-focus inline-flex h-10 shrink-0 items-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
+							(click)="markNext(show)"
+							type="button"
+						>
+							<span translate>Mark watched</span>&nbsp;S{{ next.season }} E{{ next.episode }}
+						</button>
+					}
+				</div>
+				<p class="text-sm text-[var(--c-text)]">
+					@if (show.nextToWatch; as next) {
+						<span translate>Next to watch:</span> S{{ next.season }} E{{ next.episode }} ·
+						{{ show.left }} <span translate>left</span>
+					} @else {
+						<span translate>You are caught up</span>
+					}
+					· {{ show.watched }} / {{ show.aired }} <span translate>watched</span>
+				</p>
+				<div
+					class="h-2 overflow-hidden rounded-full bg-[var(--c-bg-tertiary)]"
+					role="progressbar"
+					[attr.aria-valuenow]="percent(show)"
+					aria-valuemin="0"
+					aria-valuemax="100"
+					[attr.aria-label]="show.item.title"
+				>
+					<div class="h-full rounded-full bg-[var(--c-primary)]" [style.width.%]="percent(show)"></div>
+				</div>
+				@if (show.nextAiring; as airing) {
+					<p class="text-xs text-[var(--c-text-muted)]">
+						<span translate>Next episode airs</span> {{ dateText(airing.date) }} · S{{ airing.season }} E{{ airing.episode }}
+					</p>
+				}
+			</li>
+		}
+	</ul>
+
+	<div class="mt-8 flex flex-wrap items-center justify-between gap-2">
+		<h2 class="text-lg font-semibold capitalize text-[var(--c-text-strong)]" aria-live="polite">{{ monthTitle() }}</h2>
+		<div class="flex gap-2">
+			<button
+				class="theme-interactive theme-focus inline-flex size-11 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] hover:bg-[var(--c-bg-tertiary)]"
+				aria-label="Previous month"
+				(click)="moveMonth(-1)"
+				type="button"
+			>
+				<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+			</button>
+			<button
+				class="theme-interactive theme-focus inline-flex h-11 items-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 text-sm font-medium hover:bg-[var(--c-bg-tertiary)]"
+				(click)="goToday()"
+				type="button"
+				translate
+			>
+				Today
+			</button>
+			<button
+				class="theme-interactive theme-focus inline-flex size-11 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] hover:bg-[var(--c-bg-tertiary)]"
+				aria-label="Next month"
+				(click)="moveMonth(1)"
+				type="button"
+			>
+				<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+			</button>
+		</div>
+	</div>
+
+	<table class="mt-3 w-full table-fixed border-separate border-spacing-1 text-center">
+		<caption class="sr-only">{{ monthTitle() }}</caption>
+		<thead>
+			<tr>
+				@for (weekday of weekdays(); track $index) {
+					<th class="pb-1 text-xs font-medium uppercase text-[var(--c-text-muted)]" scope="col">{{ weekday }}</th>
+				}
+			</tr>
+		</thead>
+		<tbody>
+			@for (week of weeks(); track week[0].date) {
+				<tr>
+					@for (cell of week; track cell.date) {
+						<td class="p-0">
+							<button
+								class="theme-focus relative flex h-12 w-full flex-col items-center justify-center rounded-lg border text-sm transition-colors"
+								[class]="
+									selected() === cell.date
+										? 'border-[var(--c-active-border)] bg-[var(--c-active-surface)] font-semibold text-[var(--c-active-text)]'
+										: cell.inMonth
+											? 'border-transparent bg-[var(--c-bg-secondary)] text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]'
+											: 'border-transparent text-[var(--c-text-muted)] opacity-50 hover:bg-[var(--c-bg-secondary)]'
+								"
+								[class.ring-1]="cell.date === today()"
+								[class.ring-[var(--c-primary)]]="cell.date === today()"
+								[attr.aria-label]="label(cell)"
+								[attr.aria-pressed]="selected() === cell.date"
+								(click)="selected.set(cell.date)"
+								type="button"
+							>
+								<span>{{ cell.day }}</span>
+								@if (cell.entries.length) {
+									<span class="mt-0.5 flex gap-0.5" aria-hidden="true">
+										@for (entry of cell.entries.slice(0, 3); track entry.item.id + '-' + entry.episode) {
+											<span class="size-1.5 rounded-full" [class]="entry.watched ? 'bg-[var(--c-text-muted)]' : 'bg-[var(--c-primary)]'"></span>
+										}
+									</span>
+								}
+							</button>
+						</td>
+					}
+				</tr>
+			}
+		</tbody>
+	</table>
+
+	<div class="mt-4" aria-live="polite">
+		<h3 class="text-sm font-semibold text-[var(--c-text-strong)]">{{ dateText(selected()) }}</h3>
+		@if (dayEntries().length) {
+			<ul class="mt-2 grid gap-2">
+				@for (entry of dayEntries(); track entry.item.id + '-' + entry.season + '-' + entry.episode) {
+					<li class="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-3">
+						<div class="min-w-0">
+							<a class="theme-focus block truncate rounded text-sm font-semibold text-[var(--c-text-strong)] outline-none" [routerLink]="['/tv', entry.item.id]">{{ entry.item.title }}</a>
+							<p class="truncate text-xs text-[var(--c-text-muted)]">S{{ entry.season }} E{{ entry.episode }}@if (entry.name) { · {{ entry.name }} }</p>
+						</div>
+						<button
+							class="theme-interactive theme-focus inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium hover:bg-[var(--c-bg-tertiary)]"
+							[class]="entry.watched ? 'border-[var(--c-primary)] text-[var(--c-primary)]' : 'border-[var(--c-border)] text-[var(--c-text-strong)]'"
+							[attr.aria-pressed]="entry.watched"
+							(click)="toggle(entry)"
+							type="button"
+						>
+							<span translate>Watched</span>
+						</button>
+					</li>
+				}
+			</ul>
+		} @else {
+			<p class="mt-2 text-sm text-[var(--c-text-muted)]" translate>No episodes on this day.</p>
+		}
+	</div>
+}

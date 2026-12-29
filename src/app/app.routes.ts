@@ -39,7 +39,7 @@ export const routes: Routes = [
 		loadComponent: () =>
 			import('./pages/landing/landing.component').then((m) => m.LandingComponent),
 	},
-	pageRoute('search', 'Find a movie', () =>
+	pageRoute('search', 'Search', () =>
 		import('./pages/search/search.component').then((m) => m.SearchComponent),
 	),
 	pageRoute('shorts', 'Shorts', () =>

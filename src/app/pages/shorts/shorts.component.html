@@ -2,7 +2,10 @@
 	@for (clip of clips; track clip.title; let index = $index) {
 		<article class="flex h-full snap-start snap-always items-center justify-center" data-slide [attr.data-index]="index">
 			<div
-				[class]="'poster poster--' + clip.tone + ' relative h-full w-full min-w-0 overflow-hidden !rounded-none sm:aspect-[9/16] sm:w-auto'"
+				[class]="'poster poster--' + clip.tone + ' relative h-full w-full min-w-0 touch-pan-y overflow-hidden !rounded-none sm:aspect-[9/16] sm:w-auto'"
+				(pointerdown)="swipeStart($event)"
+				(pointerup)="swipeEnd($event, clip)"
+				(pointercancel)="swipeCancel($event)"
 			>
 				<video
 					#video
@@ -24,6 +27,19 @@
 					class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/50"
 					aria-hidden="true"
 				></div>
+
+				@if (notice(); as swipe) {
+					@if (swipe.id === clip.tmdbId) {
+						<p
+							class="pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full bg-black/75 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md"
+							[class]="swipe.side === 'left' ? 'left-3' : swipe.side === 'right' ? 'right-3' : 'left-1/2 -translate-x-1/2'"
+							role="status"
+							[translate]="swipe.text"
+						>
+							{{ swipe.text }}
+						</p>
+					}
+				}
 
 				<!-- Title: small, at the top, opens the movie page. The topbar floats above it. -->
 				<div class="pointer-events-none absolute left-3 right-auto top-[calc(var(--topbar-h,4.25rem)+0.25rem)] grid max-w-[calc(100%-1.5rem)] justify-items-start rounded-xl border border-white/20 bg-black/65 px-3 pb-2 text-white backdrop-blur-md">
@@ -88,31 +104,44 @@
 							</button>
 						</div>
 					}
-					@if (shareNotice(); as notice) {
-						@if (notice.id === clip.tmdbId) {
-							<p class="self-end rounded-full bg-black/75 px-3 py-1 text-xs text-white" role="status" [translate]="notice.text">{{ notice.text }}</p>
+					@if (shareNotice(); as shared) {
+						@if (shared.id === clip.tmdbId) {
+							<p class="self-end rounded-full bg-black/75 px-3 py-1 text-xs text-white" role="status" [translate]="shared.text">{{ shared.text }}</p>
 						}
 					}
 					<div class="pointer-events-auto flex items-center justify-end gap-2 self-end">
 						<button
 							[class]="railButton"
-							[class.text-[var(--c-secondary)]]="liked().has(clip.title)"
-							[attr.aria-pressed]="liked().has(clip.title)"
+							[class.text-[var(--c-secondary)]]="liked(clip)"
+							[attr.aria-pressed]="liked(clip)"
 							aria-label="Like"
-							(click)="toggle(liked, clip.title)"
+							(click)="like(clip)"
 							type="button"
 						>
 							<span class="material-symbols-outlined text-2xl" data-icon="favorite" aria-hidden="true"></span>
 						</button>
 						<button
 							[class]="railButton"
-							[class.text-[var(--c-accent)]]="saved().has(clip.title)"
-							[attr.aria-pressed]="saved().has(clip.title)"
-							aria-label="Add to watch list"
-							(click)="toggle(saved, clip.title)"
+							[class.text-[var(--c-accent)]]="status(clip) === 'want'"
+							[attr.aria-pressed]="status(clip) === 'want'"
+							aria-label="Want to watch"
+							(click)="toggleStatus(clip, 'want')"
 							type="button"
 						>
 							<span class="material-symbols-outlined text-2xl" data-icon="bookmark_add" aria-hidden="true"></span>
+						</button>
+						<button
+							[class]="railButton"
+							[class.text-[var(--c-accent)]]="status(clip) === 'watched'"
+							[attr.aria-pressed]="status(clip) === 'watched'"
+							aria-label="Watched"
+							(click)="toggleStatus(clip, 'watched')"
+							type="button"
+						>
+							<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="12" cy="12" r="9" />
+								<path d="m8 12.5 3 3 5-6" />
+							</svg>
 						</button>
 						<button [class]="railButton" aria-label="Share" (click)="share(clip)" type="button">
 							<span class="material-symbols-outlined text-2xl" data-icon="share" aria-hidden="true"></span>

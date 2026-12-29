@@ -57,11 +57,15 @@
 							No movie found for this text. Try other words or add more lines.
 						</p>
 					} @else {
-						<ol class="-mt-3">
+						<ol class="grid gap-3 pb-3">
 							@for (movie of results(); track movie.imdbId + movie.season + movie.episode) {
 								<li
 									app-movie-row
+									class="theme-glass-card rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)]"
 									[title]="movie.title"
+									[tmdbId]="movie.tmdbId || null"
+									[mediaType]="movie.tmdbType"
+									[year]="movie.year || null"
 									[poster]="movie.poster"
 									[description]="movie.overview"
 									[link]="movie.tmdbId ? ['/', movie.tmdbType, movie.tmdbId] : null"

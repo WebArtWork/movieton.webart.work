@@ -6,7 +6,8 @@ import { ngxResource } from '@wawjs/ngx-core';
 import { LanguageService, TranslateDirective } from '@wawjs/ngx-translate';
 import { map } from 'rxjs';
 import { MediaType, MovieDetails, MovieDetailsService } from '../../feature/movie/movie-details.service';
-import { ReactionsComponent } from '../../shared/reactions/reactions.component';
+import { LibraryActionsComponent } from '../../shared/library-actions/library-actions.component';
+import { EpisodesComponent } from './episodes.component';
 
 /** What Find a movie passes along, so the page can show where the line is said. */
 export interface MovieQuoteState {
@@ -22,7 +23,7 @@ export interface MovieQuoteState {
  * details and similar titles. Data comes from TMDB in the user's language; rendered in the browser.
  */
 @Component({
-	imports: [ReactionsComponent, RouterLink, TranslateDirective],
+	imports: [EpisodesComponent, LibraryActionsComponent, RouterLink, TranslateDirective],
 	templateUrl: './movie.component.html',
 })
 export class MovieComponent {

@@ -46,7 +46,7 @@ export class FooterComponent {
 		{ label: 'For you', path: '/for-you', icon: 'auto_awesome' },
 		{ label: 'Shorts', path: '/shorts', icon: 'smart_display' },
 		{ label: 'Library', path: '/library', icon: 'format_list_numbered' },
-		{ label: 'Find a movie', path: '/search', icon: 'graphic_eq' },
+		{ label: 'Search', path: '/search', icon: 'graphic_eq' },
 	];
 	protected readonly pages = computed(() => this.isAdminMode() ? ADMIN_NAVIGATION : this._regularPages);
 	protected readonly companyDescription = this._translateService.translate(
