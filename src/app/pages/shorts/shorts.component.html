@@ -1,26 +1,42 @@
 <div class="no-scrollbar h-full snap-y snap-mandatory overflow-y-scroll overscroll-contain">
-	@for (clip of clips; track clip.title; let index = $index) {
+	@if (!clips().length) {
+		<div class="grid h-full place-items-center px-8 text-center text-[var(--c-text)]" role="status">
+			@if (feedLoading()) {
+				<p translate>Finding trailers</p>
+			} @else {
+				<div class="grid justify-items-center gap-3">
+					<p translate>No new trailers right now</p>
+					<button class="theme-glass-button theme-focus theme-interactive min-h-11 rounded-full border border-[var(--c-border)] px-5 text-sm font-medium" (click)="retry()" type="button" translate>Try again</button>
+				</div>
+			}
+		</div>
+	}
+	@for (clip of clips(); track clip.id; let index = $index) {
 		<article class="flex h-full snap-start snap-always items-center justify-center" data-slide [attr.data-index]="index">
 			<div
-				[class]="'poster poster--' + clip.tone + ' relative h-full w-full min-w-0 touch-pan-y overflow-hidden !rounded-none sm:aspect-[9/16] sm:w-auto'"
+				class="relative h-full w-full min-w-0 touch-pan-y overflow-hidden bg-black portrait:sm:aspect-[9/16] portrait:sm:w-auto"
 				(pointerdown)="swipeStart($event)"
 				(pointerup)="swipeEnd($event, clip)"
 				(pointercancel)="swipeCancel($event)"
 			>
-				<video
-					#video
-					class="absolute inset-0 size-full object-cover"
-					[src]="clip.video"
-					[attr.aria-label]="title(clip)"
-					loop
-					muted
-					playsinline
-					preload="metadata"
-				></video>
+				<!-- Trailers are 16:9: a blurred copy of the poster fills the screen behind the player. -->
+				@if (clip.poster) {
+					<img class="absolute inset-0 size-full scale-125 object-cover opacity-60 blur-2xl" [src]="clip.poster" alt="" aria-hidden="true" />
+				}
+				<!-- Upright: full width, centred. Sideways: as large as fits, 16:9, so it is full screen on a wide display. -->
+				<div class="absolute inset-x-0 top-1/2 aspect-video -translate-y-1/2 overflow-hidden bg-black landscape:inset-x-auto landscape:left-1/2 landscape:w-[min(100%,calc(100dvh*16/9))] landscape:-translate-x-1/2">
+					<img class="absolute inset-0 size-full object-cover" [src]="thumbnail(clip)" [alt]="title(clip)" loading="lazy" />
+					<!-- The player's frame ignores touches; the layer below takes them. -->
+					<div
+						data-yt
+						class="absolute inset-0 transition-opacity duration-300 [&_iframe]:pointer-events-none [&_iframe]:size-full"
+						[class.opacity-0]="playingId() !== clip.id"
+					></div>
+				</div>
 				<button
 					class="absolute inset-0 size-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
 					aria-label="Play or pause clip"
-					(click)="togglePlay(video)"
+					(click)="togglePlay()"
 					type="button"
 				></button>
 				<div
@@ -29,7 +45,7 @@
 				></div>
 
 				@if (notice(); as swipe) {
-					@if (swipe.id === clip.tmdbId) {
+					@if (swipe.id === clip.id) {
 						<p
 							class="pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full bg-black/75 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md"
 							[class]="swipe.side === 'left' ? 'left-3' : swipe.side === 'right' ? 'right-3' : 'left-1/2 -translate-x-1/2'"
@@ -42,31 +58,30 @@
 				}
 
 				<!-- Title: small, at the top, opens the movie page. The topbar floats above it. -->
-				<div class="pointer-events-none absolute left-3 right-auto top-[calc(var(--topbar-h,4.25rem)+0.25rem)] grid max-w-[calc(100%-1.5rem)] justify-items-start rounded-xl border border-white/20 bg-black/65 px-3 pb-2 text-white backdrop-blur-md">
+				<div class="pointer-events-none absolute left-3 right-auto top-[calc(var(--topbar-h,4.25rem)+0.25rem)] grid max-w-[calc(100%-1.5rem)] justify-items-start landscape:left-[5rem] landscape:top-3 landscape:max-w-[min(24rem,calc(100%-12rem))] rounded-xl border border-white/20 bg-black/65 px-3 pb-2 text-white backdrop-blur-md">
 					<a
 						class="theme-focus pointer-events-auto inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-white drop-shadow hover:underline"
-						[routerLink]="['/movie', clip.tmdbId]"
+						[routerLink]="['/movie', clip.id]"
 						>{{ title(clip) }}</a
 					>
 					<p class="text-xs text-white/80">
-						{{ clip.year }} ·
-						<span [translate]="clip.genre">{{ clip.genre }}</span>
-					</p>
-					<p class="mt-1 text-[11px] font-medium text-white/85" translate>
-						Preview with sample data
+						{{ clip.year }}
+						@if (clip.rating) {
+							· ★ {{ clip.rating }}
+						}
 					</p>
 				</div>
 
-				<div class="pointer-events-none absolute inset-x-3 bottom-24 flex max-h-[min(50%,calc(100%-14rem))] flex-col gap-2">
+				<div class="pointer-events-none absolute inset-x-3 bottom-24 flex max-h-[min(50%,calc(100%-14rem))] flex-col gap-2 landscape:inset-x-auto landscape:bottom-3 landscape:left-[5rem] landscape:right-[6rem] landscape:max-h-[55%] landscape:flex-row landscape:items-end landscape:justify-between">
 					<!-- Description, and the facts under "More" -->
 					@if (description(clip) || factsOf(clip).length) {
-						<div class="pointer-events-auto min-h-0 overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-black/65 px-3 py-2 text-white backdrop-blur-md">
+						<div class="pointer-events-auto min-h-0 overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-black/65 px-3 py-2 text-white backdrop-blur-md landscape:max-h-full landscape:max-w-md">
 							@if (description(clip)) {
-								<p class="text-sm leading-5 text-white/90" [class.line-clamp-2]="expanded() !== clip.title">
+								<p class="text-sm leading-5 text-white/90" [class.line-clamp-2]="expanded() !== clip.id">
 									{{ description(clip) }}
 								</p>
 							}
-							@if (expanded() === clip.title && factsOf(clip).length) {
+							@if (expanded() === clip.id && factsOf(clip).length) {
 								<h3 class="mt-3 text-xs font-semibold uppercase tracking-wide text-white/70" translate>Did you know?</h3>
 								<ul class="mt-1 grid gap-2">
 									@for (fact of factsOf(clip); track fact.source) {
@@ -92,11 +107,11 @@
 							}
 							<button
 								class="theme-focus mt-1 inline-flex min-h-8 items-center rounded-md text-xs font-semibold text-white/80 underline underline-offset-4 hover:text-white"
-								[attr.aria-expanded]="expanded() === clip.title"
-								(click)="toggleMore(clip.title)"
+								[attr.aria-expanded]="expanded() === clip.id"
+								(click)="toggleMore(clip.id)"
 								type="button"
 							>
-								@if (expanded() === clip.title) {
+								@if (expanded() === clip.id) {
 									<span translate>Less</span>
 								} @else {
 									<span translate>More</span>
@@ -105,11 +120,11 @@
 						</div>
 					}
 					@if (shareNotice(); as shared) {
-						@if (shared.id === clip.tmdbId) {
+						@if (shared.id === clip.id) {
 							<p class="self-end rounded-full bg-black/75 px-3 py-1 text-xs text-white" role="status" [translate]="shared.text">{{ shared.text }}</p>
 						}
 					}
-					<div class="pointer-events-auto flex items-center justify-end gap-2 self-end">
+					<div class="pointer-events-auto flex items-center justify-end gap-2 self-end landscape:ml-auto">
 						<button
 							[class]="railButton"
 							[class.text-[var(--c-secondary)]]="liked(clip)"

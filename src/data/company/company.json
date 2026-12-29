@@ -19,16 +19,10 @@
 			"imageAlt": "A studio microphone beside a lavender audio waveform and translucent film."
 		},
 		"/shorts": {
-			"title": "Shorts Feed Preview",
-			"description": "Browse Movieton’s vertical feed of sample clips. Try the controls to like or bookmark a clip and turn sound on or off.",
+			"title": "Movie Trailers Feed",
+			"description": "Swipe through movie trailers picked for your taste. Mark what you watched, save what you want to watch, and turn sound on or off.",
 			"image": "/seo/shorts.jpg",
 			"imageAlt": "A stack of vertical film frames with a play symbol on the center frame."
-		},
-		"/for-you": {
-			"title": "Movie Recommendations",
-			"description": "Explore sample movie recommendations inspired by films you might like or save, including sci-fi picks such as Arrival, Moon, and Gravity.",
-			"image": "/seo/for-you.jpg",
-			"imageAlt": "Three illuminated cinema cards feature different fictional landscapes."
 		},
 		"/movie": {
 			"title": "Movie Details",
@@ -38,7 +32,7 @@
 		},
 		"/library": {
 			"title": "Movie Library",
-			"description": "Browse the Movieton movie catalog by genre and open a film to explore its story, cast, and viewing options.",
+			"description": "Your Movieton library: suggestions for what to watch next, your watch list, a calendar of the shows you follow, and the catalog to browse by genre.",
 			"image": "/seo/for-you.jpg",
 			"imageAlt": "Three illuminated cinema cards feature different fictional landscapes."
 		},

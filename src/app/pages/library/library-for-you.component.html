@@ -1,0 +1,112 @@
+<p class="sr-only" aria-live="polite">
+	@if (personal()) {
+		<span translate>Suggested from what you watched and liked</span>
+	} @else if (loading()) {
+		<span translate>Finding titles you may like</span>
+	} @else {
+		<span translate>Mark titles as watched and react to get suggestions from your taste</span>
+	}
+</p>
+<ul class="grid gap-3 lg:grid-cols-2">
+	@for (row of rows(); track trackRow($index, row)) {
+		@if (isHidden(row)) {
+			<li class="theme-glass-card flex items-center justify-between gap-3 rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)] px-4 py-3 text-sm text-[var(--c-text-muted)]">
+				<span class="min-w-0 truncate"><span translate>Hidden from suggestions:</span> {{ row.title }}</span>
+				<button class="theme-focus theme-interactive min-h-11 shrink-0 rounded-full px-3 text-[var(--c-primary)] underline" (click)="toggleHidden(row)" type="button" translate>Undo</button>
+			</li>
+		} @else {
+		<li
+			app-movie-row
+			class="theme-glass-card rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)]"
+			[title]="row.title"
+			[tmdbId]="row.id"
+			[mediaType]="row.type"
+			[year]="row.year"
+			[link]="['/', row.type, row.id]"
+			[poster]="row.poster"
+			[description]="row.overview"
+		>
+			<span meta>
+				{{ row.meta }}
+				</span>
+			@if (row.reason; as reason) {
+				<p class="truncate text-xs leading-4 text-[var(--c-primary)]">
+					@switch (reason.kind) {
+						@case ('title') {
+							@switch (reason.how) {
+								@case ('loved') {
+									<span translate>Because you loved</span>
+								}
+								@case ('liked') {
+									<span translate>Because you liked</span>
+								}
+								@case ('watched') {
+									<span translate>Because you watched</span>
+								}
+								@case ('want') {
+									<span translate>Because you want to watch</span>
+								}
+							}
+							{{ reason.title }}
+						}
+						@case ('person') {
+							@switch (reason.role) {
+								@case ('director') {
+									<span translate>Same director:</span>
+								}
+								@case ('writer') {
+									<span translate>Same writer:</span>
+								}
+								@case ('actor') {
+									<span translate>Same actor:</span>
+								}
+							}
+							{{ reason.name }}
+						}
+						@case ('tags') {
+							<span translate>Tags you like:</span>
+							{{ reason.tags.join(', ') }}
+						}
+						@case ('genres') {
+							<span translate>Genres you like:</span>
+							{{ reason.genres.join(', ') }}
+						}
+					}
+				</p>
+			}
+			<!-- Sits above the stretched link, bottom right, away from the title. -->
+			<button
+				class="theme-interactive theme-focus absolute bottom-2 right-2 z-10 inline-flex size-9 items-center justify-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-primary)] text-[var(--c-text-muted)] hover:bg-[var(--c-bg-tertiary)] sm:size-10"
+				[attr.aria-label]="hideLabel() + ': ' + row.title"
+				[title]="hideLabel()"
+				(click)="toggleHidden(row)"
+				type="button"
+			>
+				<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+					<circle cx="12" cy="12" r="9" />
+					<path d="m5.6 5.6 12.8 12.8" />
+				</svg>
+			</button>
+		</li>
+		}
+	}
+</ul>
+@if (popularLoading()) {
+	<p class="mt-4 text-center text-sm text-[var(--c-text-muted)]" role="status" translate>Loading</p>
+} @else if (popularFailed()) {
+	<p class="mt-4 text-center text-sm text-[var(--c-text-muted)]" role="alert">
+		<span translate>Could not load more titles.</span>
+		<button class="theme-focus ml-1 underline" (click)="retryPopular()" type="button" translate>Try again</button>
+	</p>
+} @else if (canMore() && !loading()) {
+	<div class="mt-4 flex justify-center">
+		<button
+			class="theme-glass-button theme-focus theme-interactive min-h-11 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-6 text-sm font-medium text-[var(--c-text-strong)]"
+			(click)="more()"
+			type="button"
+			translate
+		>
+			Show more
+		</button>
+	</div>
+}

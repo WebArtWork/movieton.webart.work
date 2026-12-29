@@ -1,48 +1,27 @@
 import { isPlatformBrowser } from '@angular/common';
-import {
-	afterNextRender,
-	Component,
-	DestroyRef,
-	effect,
-	ElementRef,
-	inject,
-	PLATFORM_ID,
-	signal,
-} from '@angular/core';
+import { afterEveryRender, Component, DestroyRef, effect, ElementRef, inject, PLATFORM_ID, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService, TranslateDirective } from '@wawjs/ngx-translate';
 import { LibraryService, LibraryStatus, MovieRef } from '../../feature/library/library.service';
 import { MovieDetails, MovieDetailsService } from '../../feature/movie/movie-details.service';
 import { MovieFact, MovieFactsService } from '../../feature/movie/movie-facts.service';
-import { SAMPLE_CATALOG, sampleMovies } from '../../shared/sample-movies';
+import { RecommendationsService } from '../../feature/recommendations/recommendations.service';
+import { ShortsFeedService, ShortsItem } from '../../feature/shorts/shorts-feed.service';
+import { loadYoutube, YT_ENDED, YT_PLAYING, YtPlayer } from '../../feature/shorts/youtube-player';
 
-/** Free portrait stock clips from Pexels (hotlinked), standing in for movie clips. */
-const VIDEOS: Record<string, string> = {
-	Interstellar: 'https://videos.pexels.com/video-files/39054455/16618522_720_1280_30fps.mp4',
-	Contact: 'https://videos.pexels.com/video-files/27638338/12191401_720_1280_25fps.mp4',
-	Gravity: 'https://videos.pexels.com/video-files/36362323/15422439_720_1280_30fps.mp4',
-	Arrival: 'https://videos.pexels.com/video-files/36637656/15533123_540_960_60fps.mp4',
-};
+type Clip = ShortsItem;
 
-const CLIPS = sampleMovies('Interstellar', 'Contact', 'Gravity', 'Arrival').map((movie) => {
-	const catalog = SAMPLE_CATALOG.find((item) => item.title === movie.title);
-
-	return {
-		...movie,
-		video: VIDEOS[movie.title],
-		tmdbId: catalog?.tmdbId ?? 0,
-		description: catalog?.description ?? '',
-		poster: catalog?.poster ?? '',
-	};
-});
-
-type Clip = (typeof CLIPS)[number];
+/** A trailer counts as seen once it has been on screen this long (ms). */
+const SEEN_AFTER = 2000;
 
 /**
- * Preview of the Shorts feed: one clip per screen. Swipe up or down for the previous or next clip;
+ * The Shorts feed: one trailer per screen, from the titles For you suggests (see ShortsFeedService),
+ * played with YouTube's embedded player. Swipe up or down for the previous or next trailer;
  * swipe left to mark it watched and right to save it to watch later (the buttons do the same).
+ * Only the trailer on screen has a player; a transparent layer over it takes the taps and swipes.
+ * Trailers are 16:9, so they sit in the middle over a blurred copy of the poster.
  * The feed fills the whole screen. The topbar (see TopbarComponent) and the page menu float over the
- * video, and so do the actions. Each clip has a small title that opens the movie page, a short
+ * video, and so do the actions. Each trailer has a small title that opens the movie page, a short
  * description and, under "More", facts from TMDB, Wikipedia and AI (see MovieFactsService).
  */
 @Component({
@@ -56,89 +35,118 @@ export class ShortsComponent {
 	private readonly _details = inject(MovieDetailsService);
 	private readonly _facts = inject(MovieFactsService);
 	private readonly _library = inject(LibraryService);
+	private readonly _feed = inject(ShortsFeedService);
+	private readonly _recommendations = inject(RecommendationsService);
 	protected readonly language = inject(LanguageService).language;
 
-	protected readonly clips = CLIPS;
+	protected readonly clips = this._feed.items;
+	protected readonly feedLoading = this._feed.loading;
+	/** The trailer whose player is playing now; its thumbnail gives way to the video. */
+	protected readonly playingId = signal<number | null>(null);
 	/** TMDB details by movie id, in the app's language: title, overview, numbers for the facts. */
 	protected readonly details = signal<Record<number, MovieDetails>>({});
-	/** The title of the clip whose description and facts are open. */
-	protected readonly expanded = signal<string | null>(null);
+	/** The id of the clip whose description and facts are open. */
+	protected readonly expanded = signal<number | null>(null);
 	private readonly _loading = new Map<string, Promise<MovieDetails | undefined>>();
 	protected readonly railButton =
 		'theme-glass-button theme-focus inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md hover:bg-black/75 aria-pressed:border-white/70 aria-pressed:bg-black/80';
 	protected readonly muted = signal(true);
 	/** A short confirmation after a swipe or a button, shown on the clip. */
 	protected readonly notice = signal<{ id: number; text: string; side: 'left' | 'right' | 'center' } | null>(null);
+	protected readonly shareNotice = signal<{ id: number; text: string } | null>(null);
 	private _noticeTimer?: ReturnType<typeof setTimeout>;
+	private _seenTimer?: ReturnType<typeof setTimeout>;
 	private _swipe: { x: number; y: number; id: number } | null = null;
 	private _swipedAt = 0;
-	protected readonly shareNotice = signal<{ id: number; text: string } | null>(null);
+	private _observer?: IntersectionObserver;
+	private _player?: YtPlayer;
+	/** Identifies the latest player; an older one that finishes loading later is thrown away. */
+	private _mounted = 0;
+	private _active = -1;
+	/** The trailer on screen; a dropped one leaves its index to the next, which must still get a player. */
+	private _activeId = -1;
+	/** Identifies the latest start; a refresh that finishes after the page was left or the language changed starts nothing. */
+	private _start = 0;
 
 	constructor() {
 		if (!this._isBrowser) {
 			return;
 		}
 
-		// Titles and descriptions come from TMDB in the app's language; reload when it changes.
+		// The feed starts from For you, once the library is in; a language change starts it over.
 		effect(() => {
-			this.language();
+			const language = this.language() || 'en';
 
-			for (const clip of this.clips) {
-				void this._load(clip);
+			if (!this._library.ready()) {
+				return;
 			}
-		});
 
-		afterNextRender(() => {
-			// Play the clip that fills the screen and pause the others.
-			const observer = new IntersectionObserver(
-				(entries) => {
-					for (const entry of entries) {
-						const video = entry.target.querySelector('video');
+			untracked(() => {
+				this._active = -1;
+				this._activeId = -1;
+				this._destroyPlayer();
+				const start = ++this._start;
 
-						if (!video) {
-							continue;
-						}
-
-						if (entry.isIntersecting) {
-							video.muted = this.muted();
-							void video.play().catch(() => undefined);
-							this._activate(Number((entry.target as HTMLElement).dataset['index']));
-						} else {
-							video.pause();
-						}
+				void this._recommendations.refresh(language).then(() => {
+					if (start === this._start) {
+						this._feed.start(language);
 					}
-				},
-				{ root: this._host.nativeElement.firstElementChild, threshold: 0.6 },
-			);
-
-			this._host.nativeElement.querySelectorAll('[data-slide]').forEach((slide) => observer.observe(slide));
-			this._observer = observer;
+				});
+			});
 		});
 
-		inject(DestroyRef).onDestroy(() => this._observer?.disconnect());
+		// The trailer that fills the screen plays; slides added later are watched as they appear.
+		this._observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						this._activate(Number((entry.target as HTMLElement).dataset['index']));
+					}
+				}
+			},
+			{ root: this._host.nativeElement.firstElementChild, threshold: 0.6 },
+		);
+
+		afterEveryRender(() => {
+			this._host.nativeElement.querySelectorAll('[data-slide]').forEach((slide) => this._observer?.observe(slide));
+		});
+
+		inject(DestroyRef).onDestroy(() => {
+			this._observer?.disconnect();
+			clearTimeout(this._seenTimer);
+			clearTimeout(this._noticeTimer);
+			this._start++;
+			this._destroyPlayer();
+		});
 	}
 
-	private _observer?: IntersectionObserver;
-
 	protected title(clip: Clip): string {
-		return this.details()[clip.tmdbId]?.title || clip.title;
+		return this.details()[clip.id]?.title || clip.title;
 	}
 
 	protected description(clip: Clip): string {
-		return this.details()[clip.tmdbId]?.overview || clip.description;
+		return this.details()[clip.id]?.overview || clip.overview;
 	}
 
 	protected factsOf(clip: Clip): MovieFact[] {
-		return this._facts.facts()[MovieFactsService.key({ id: clip.tmdbId, language: this._lang() })] ?? [];
+		return this._facts.facts()[MovieFactsService.key({ id: clip.id, language: this._lang() })] ?? [];
 	}
 
-	protected toggleMore(title: string) {
-		this.expanded.update((current) => (current === title ? null : title));
+	protected thumbnail(clip: Clip): string {
+		return `https://i.ytimg.com/vi/${clip.trailer}/mqdefault.jpg`;
+	}
+
+	protected toggleMore(id: number) {
+		this.expanded.update((current) => (current === id ? null : id));
+	}
+
+	protected retry() {
+		this._feed.start(this._lang());
 	}
 
 	protected async share(clip: Clip) {
 		this.shareNotice.set(null);
-		const url = new URL(`/movie/${clip.tmdbId}`, window.location.origin).href;
+		const url = new URL(`/movie/${clip.id}`, window.location.origin).href;
 
 		try {
 			if (navigator.share) {
@@ -147,13 +155,13 @@ export class ShortsComponent {
 			}
 
 			await navigator.clipboard.writeText(url);
-			this.shareNotice.set({ id: clip.tmdbId, text: 'Link copied' });
+			this.shareNotice.set({ id: clip.id, text: 'Link copied' });
 		} catch (error) {
 			if (error instanceof DOMException && error.name === 'AbortError') {
 				return;
 			}
 
-			this.shareNotice.set({ id: clip.tmdbId, text: 'Could not share this movie' });
+			this.shareNotice.set({ id: clip.id, text: 'Could not share this movie' });
 		}
 	}
 
@@ -164,17 +172,17 @@ export class ShortsComponent {
 	/** Loads the details of one clip (once per language) and shows its TMDB fact. */
 	private _load(clip: Clip): Promise<MovieDetails | undefined> {
 		const language = this._lang();
-		const key = `${clip.tmdbId}:${language}`;
+		const key = `${clip.id}:${language}`;
 
 		if (!this._loading.has(key)) {
 			this._loading.set(
 				key,
 				this._details
-					.load('movie', clip.tmdbId, language)
+					.load('movie', clip.id, language)
 					.then((details) => {
-						this.details.update((all) => ({ ...all, [clip.tmdbId]: details }));
+						this.details.update((all) => ({ ...all, [clip.id]: details }));
 						this._facts.setStats(
-							{ id: clip.tmdbId, title: details.title, originalTitle: details.originalTitle, year: details.year, language },
+							{ id: clip.id, title: details.title, originalTitle: details.originalTitle, year: details.year, language },
 							details,
 						);
 
@@ -187,17 +195,24 @@ export class ShortsComponent {
 		return this._loading.get(key)!;
 	}
 
-	/** The clip on screen gets its Wikipedia and AI facts, so nothing is fetched for clips nobody reaches. */
+	/** The trailer that fills the screen gets its player, its facts and, after a moment, a place among the seen. */
 	private _activate(index: number) {
-		const clip = this.clips[index];
+		const clip = this.clips()[index];
 
-		if (!clip?.tmdbId) {
+		if (!clip || (index === this._active && clip.id === this._activeId)) {
 			return;
 		}
 
+		this._active = index;
+		this._activeId = clip.id;
+		this._feed.ensure(index);
+		this._mount(clip);
+		clearTimeout(this._seenTimer);
+		this._seenTimer = setTimeout(() => this._feed.markSeen(clip.id), SEEN_AFTER);
+
 		void this._load(clip).then((details) =>
 			this._facts.loadWeb({
-				id: clip.tmdbId,
+				id: clip.id,
 				title: details?.title || clip.title,
 				originalTitle: details?.originalTitle || clip.title,
 				year: details?.year ?? clip.year,
@@ -206,33 +221,130 @@ export class ShortsComponent {
 		);
 	}
 
-	protected toggleMute() {
-		this.muted.update((value) => !value);
-		this._host.nativeElement.querySelectorAll('video').forEach((video) => (video.muted = this.muted()));
-	}
+	/** Replace the player with one for this trailer, inside its slide. */
+	private _mount(clip: Clip) {
+		this._destroyPlayer();
+		const mounted = ++this._mounted;
+		const slide = this._host.nativeElement.querySelector(`[data-slide][data-index="${this.clips().indexOf(clip)}"]`);
+		const holder = slide?.querySelector<HTMLElement>('[data-yt]');
 
-	protected togglePlay(video: HTMLVideoElement) {
-		if (Date.now() - this._swipedAt < 400) {
+		if (!holder) {
 			return;
 		}
 
-		if (video.paused) {
-			void video.play().catch(() => undefined);
+		loadYoutube().then(
+			(yt) => {
+				if (mounted !== this._mounted) {
+					return;
+				}
+
+				const target = document.createElement('div');
+				holder.appendChild(target);
+				this._player = new yt.Player(target, {
+					videoId: clip.trailer,
+					playerVars: {
+						autoplay: 1,
+						mute: this.muted() ? 1 : 0,
+						controls: 0,
+						playsinline: 1,
+						rel: 0,
+						fs: 0,
+						disablekb: 1,
+						iv_load_policy: 3,
+						origin: window.location.origin,
+					},
+					events: {
+						onReady: (event) => {
+							if (mounted === this._mounted) {
+								event.target.playVideo();
+							}
+						},
+						onStateChange: (event) => {
+							if (mounted !== this._mounted) {
+								return;
+							}
+
+							if (event.data === YT_PLAYING) {
+								this.playingId.set(clip.id);
+							} else if (event.data === YT_ENDED) {
+								this._next(event.target);
+							}
+						},
+						// Not embeddable, removed or private: the trailer leaves the feed.
+						onError: () => {
+							if (mounted === this._mounted) {
+								this._feed.drop(clip.id);
+							}
+						},
+						// Sound without a tap is refused on some browsers: start again muted.
+						onAutoplayBlocked: (event) => {
+							this.muted.set(true);
+							event.target.mute();
+							event.target.playVideo();
+						},
+					},
+				});
+			},
+			() => undefined,
+		);
+	}
+
+	private _destroyPlayer() {
+		this._mounted++;
+		this.playingId.set(null);
+
+		try {
+			this._player?.destroy();
+		} catch {
+			// The player may already be gone.
+		}
+
+		this._player = undefined;
+	}
+
+	/** After a trailer ends, go to the next one; at the end of the feed it plays again. */
+	private _next(player: YtPlayer) {
+		const next = this._host.nativeElement.querySelector(`[data-slide][data-index="${this._active + 1}"]`);
+
+		if (next) {
+			next.scrollIntoView({ behavior: 'smooth' });
 		} else {
-			video.pause();
+			player.playVideo();
+		}
+	}
+
+	protected toggleMute() {
+		this.muted.update((value) => !value);
+
+		if (this.muted()) {
+			this._player?.mute();
+		} else {
+			this._player?.unMute();
+		}
+	}
+
+	protected togglePlay() {
+		if (Date.now() - this._swipedAt < 400 || !this._player) {
+			return;
+		}
+
+		if (this._player.getPlayerState() === YT_PLAYING) {
+			this._player.pauseVideo();
+		} else {
+			this._player.playVideo();
 		}
 	}
 
 	protected ref(clip: Clip): MovieRef {
-		return { id: clip.tmdbId, type: 'movie', title: this.title(clip), poster: clip.poster, year: clip.year };
+		return { id: clip.id, type: 'movie', title: this.title(clip), poster: clip.poster, year: clip.year };
 	}
 
 	protected status(clip: Clip): LibraryStatus | null {
-		return this._library.item({ id: clip.tmdbId, type: 'movie' })?.status ?? null;
+		return this._library.item({ id: clip.id, type: 'movie' })?.status ?? null;
 	}
 
 	protected liked(clip: Clip): boolean {
-		return this._library.item({ id: clip.tmdbId, type: 'movie' })?.reaction === 'like';
+		return this._library.item({ id: clip.id, type: 'movie' })?.reaction === 'like';
 	}
 
 	protected toggleStatus(clip: Clip, status: LibraryStatus) {
@@ -285,7 +397,7 @@ export class ShortsComponent {
 
 	private _announce(clip: Clip, text: string, side: 'left' | 'right' | 'center') {
 		clearTimeout(this._noticeTimer);
-		this.notice.set({ id: clip.tmdbId, text, side });
+		this.notice.set({ id: clip.id, text, side });
 		this._noticeTimer = setTimeout(() => this.notice.set(null), 1600);
 	}
 }

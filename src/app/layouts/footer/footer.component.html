@@ -2,10 +2,14 @@
 	[class]="isHome() ? 'border-t border-[var(--c-border)] bg-[var(--c-bg-secondary)]' : ''"
 >
 	<!-- The rounded menu stays pinned to the bottom of the screen; the footer below gets room for it. -->
-	<div class="pointer-events-none fixed inset-x-0 bottom-3 z-40 px-3 sm:bottom-4">
+	<div
+		class="pointer-events-none fixed inset-x-0 bottom-3 z-40 px-3 sm:bottom-4"
+		[class]="isShorts() ? 'landscape:inset-x-auto landscape:inset-y-0 landscape:right-2 landscape:bottom-auto landscape:flex landscape:items-center landscape:px-0' : ''"
+	>
 		<nav class="pointer-events-auto" aria-label="Pages">
 			<ul
 				class="theme-dock mx-auto grid w-full max-w-md auto-cols-fr grid-flow-col gap-1 rounded-[2rem] border border-[var(--c-border)] p-1.5"
+				[class]="isShorts() ? 'landscape:w-[4.5rem] landscape:max-w-none landscape:grid-flow-row' : ''"
 			>
 				<!-- Always one row: every page gets an equal column, however many pages there are. -->
 				@for (page of pages(); track page.path) {

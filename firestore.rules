@@ -41,7 +41,7 @@ service cloud.firestore {
     match /users/{uid}/library/{itemId} {
       function validLibraryItem() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['id', 'type', 'title', 'poster', 'year', 'status', 'reaction', 'episodes', 'updatedAt'])
+        return d.keys().hasOnly(['id', 'type', 'title', 'poster', 'year', 'status', 'reaction', 'hidden', 'episodes', 'updatedAt'])
           && d.id is int
           && d.type in ['movie', 'tv']
           && itemId == d.type + '-' + string(d.id)
@@ -50,6 +50,7 @@ service cloud.firestore {
           && (d.year == null || d.year is int)
           && (d.status == null || d.status in ['want', 'watched'])
           && (d.reaction == null || d.reaction in ['like', 'super'])
+          && d.get('hidden', false) is bool
           && d.episodes is list && d.episodes.size() <= 20000
           && d.updatedAt is number;
       }

@@ -11,12 +11,13 @@ import { AdminAccessService } from '../../feature/admin/admin-access.service';
 /**
  * The topbar holds the logo, the current page name, the feedback button and the profile entry.
  * On the full-screen Shorts page it floats over the video instead: transparent, without the page name.
+ * Held sideways (landscape) there it becomes a slim bar down the left edge, so it does not cut the video's height.
  */
 @Component({
 	selector: 'app-topbar',
 	imports: [NgOptimizedImage, RouterLink],
 	templateUrl: './topbar.component.html',
-	host: { '[class]': 'overlay() ? "fixed inset-x-0 top-0 z-50 block" : "sticky top-0 z-50 block"' },
+	host: { '[class]': 'overlay() ? "fixed inset-x-0 top-0 z-50 block landscape:inset-x-auto landscape:inset-y-0 landscape:left-0 landscape:w-[4.5rem]" : "sticky top-0 z-50 block"' },
 })
 export class TopbarComponent {
 	private readonly _router = inject(Router);

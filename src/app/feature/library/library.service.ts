@@ -20,6 +20,8 @@ export interface LibraryItem extends MovieRef {
 	year: number | null;
 	status: LibraryStatus | null;
 	reaction: Reaction | null;
+	/** "Not interested": the title never shows up in suggestions. Exclusive with a status and a reaction. */
+	hidden: boolean;
 	/** Watched episodes of a show as `s{season}e{episode}`. */
 	episodes: string[];
 	updatedAt: number;
@@ -48,6 +50,7 @@ function parseItem(value: unknown): LibraryItem | null {
 		year: typeof data.year === 'number' ? data.year : null,
 		status: data.status === 'want' || data.status === 'watched' ? data.status : null,
 		reaction: data.reaction === 'like' || data.reaction === 'super' ? data.reaction : null,
+		hidden: data.hidden === true,
 		episodes: Array.isArray(data.episodes) ? data.episodes.filter((entry) => typeof entry === 'string') : [],
 		updatedAt: Number(data.updatedAt) || 0,
 	};
@@ -62,7 +65,7 @@ export function isoDay(date: Date): string {
 }
 
 function isEmpty(item: LibraryItem): boolean {
-	return !item.status && !item.reaction && !item.episodes.length;
+	return !item.status && !item.reaction && !item.hidden && !item.episodes.length;
 }
 
 export function episodeKey(season: number, episode: number): string {
@@ -162,7 +165,7 @@ export class LibraryService {
 		this._update(ref, (item) => {
 			const next = item.status === status ? null : status;
 
-			return { ...item, status: next, reaction: next === 'watched' ? item.reaction : null };
+			return { ...item, status: next, hidden: false, reaction: next === 'watched' ? item.reaction : null };
 		});
 	}
 
@@ -171,8 +174,16 @@ export class LibraryService {
 		this._update(ref, (item) => ({
 			...item,
 			status: 'watched',
+			hidden: false,
 			reaction: item.reaction === reaction ? null : reaction,
 		}));
+	}
+
+	/** Not interested: drops the status and reaction and keeps the title out of suggestions; again undoes it. */
+	toggleHidden(ref: MovieRef) {
+		this._update(ref, (item) =>
+			item.hidden ? { ...item, hidden: false } : { ...item, hidden: true, status: null, reaction: null },
+		);
 	}
 
 	toggleEpisode(ref: MovieRef, season: number, episode: number) {
@@ -214,6 +225,7 @@ export class LibraryService {
 			year: ref.year ?? null,
 			status: null,
 			reaction: null,
+			hidden: false,
 			episodes: [],
 			updatedAt: 0,
 		};
