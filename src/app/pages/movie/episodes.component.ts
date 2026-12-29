@@ -18,6 +18,7 @@ export class EpisodesComponent {
 	private readonly _language = inject(LanguageService).language;
 
 	readonly show = input.required<MovieRef>();
+	private _run = 0;
 	readonly seasons = input.required<number>();
 
 	protected readonly season = signal(0);
@@ -94,19 +95,21 @@ export class EpisodesComponent {
 	}
 
 	private async _load(id: number, season: number, language: string) {
+		// Only the newest request may answer: a show, season or language picked since makes it obsolete.
+		const run = ++this._run;
+
 		this.state.set('loading');
 		this.episodes.set([]);
 
 		try {
 			const episodes = await this._shows.season(id, season, language);
 
-			// The show can change while a request is out; only its own answer counts.
-			if (season === this.season() && id === this.show().id) {
+			if (run === this._run) {
 				this.episodes.set(episodes);
 				this.state.set('ready');
 			}
 		} catch {
-			if (season === this.season() && id === this.show().id) {
+			if (run === this._run) {
 				this.state.set('failed');
 			}
 		}

@@ -132,15 +132,17 @@ export class ShowProgressService {
 		this.loading.set(true);
 		this.failed.set(false);
 
-		try {
-			for (let index = 0; index < shows.length; index += BATCH) {
-				await Promise.all(shows.slice(index, index + BATCH).map((item) => this._show(item.id, language)));
-			}
-		} catch {
-			this.failed.set(true);
-		} finally {
-			this.loading.set(false);
+		// One show that cannot be loaded must not hide the others: every batch runs, failures are counted.
+		let failures = 0;
+
+		for (let index = 0; index < shows.length; index += BATCH) {
+			const results = await Promise.allSettled(shows.slice(index, index + BATCH).map((item) => this._show(item.id, language)));
+
+			failures += results.filter((result) => result.status === 'rejected').length;
 		}
+
+		this.failed.set(failures > 0);
+		this.loading.set(false);
 	}
 
 	/** The episodes of one season, in the app's language. */
