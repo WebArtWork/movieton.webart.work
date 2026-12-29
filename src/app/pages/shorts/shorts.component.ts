@@ -65,6 +65,8 @@ export class ShortsComponent {
 	private _active = -1;
 	/** The trailer on screen; a dropped one leaves its index to the next, which must still get a player. */
 	private _activeId = -1;
+	/** Identifies the latest start; a refresh that finishes after the page was left or the language changed starts nothing. */
+	private _start = 0;
 
 	constructor() {
 		if (!this._isBrowser) {
@@ -83,7 +85,13 @@ export class ShortsComponent {
 				this._active = -1;
 				this._activeId = -1;
 				this._destroyPlayer();
-				void this._recommendations.refresh(language).then(() => this._feed.start(language));
+				const start = ++this._start;
+
+				void this._recommendations.refresh(language).then(() => {
+					if (start === this._start) {
+						this._feed.start(language);
+					}
+				});
 			});
 		});
 
@@ -107,6 +115,7 @@ export class ShortsComponent {
 			this._observer?.disconnect();
 			clearTimeout(this._seenTimer);
 			clearTimeout(this._noticeTimer);
+			this._start++;
 			this._destroyPlayer();
 		});
 	}
