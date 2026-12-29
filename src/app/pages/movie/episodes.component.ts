@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, computed, DestroyRef, effect, inject, input, PLATFORM_ID, signal, untracked } from '@angular/core';
 import { LanguageService, TranslateDirective } from '@wawjs/ngx-translate';
 import { episodeKey, isoDay, LibraryService, MovieRef } from '../../feature/library/library.service';
 import { Episode, ShowProgressService } from '../../feature/library/show-progress.service';
@@ -24,7 +25,8 @@ export class EpisodesComponent {
 	protected readonly season = signal(0);
 	protected readonly episodes = signal<Episode[]>([]);
 	protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
-	protected readonly today = isoDay(new Date());
+	/** Today in the user's time zone; a timer keeps it current, so episodes that air at midnight unlock. */
+	protected readonly today = signal(isoDay(new Date()));
 	protected readonly seasonNumbers = computed(() => Array.from({ length: this.seasons() }, (_, index) => index + 1));
 	private readonly _watched = computed(() => new Set(this._library.item(this.show())?.episodes ?? []));
 	protected readonly watchedCount = computed(
@@ -33,6 +35,18 @@ export class EpisodesComponent {
 	protected readonly aired = computed(() => this.episodes().filter((episode) => this.isAired(episode)));
 
 	constructor() {
+		if (isPlatformBrowser(inject(PLATFORM_ID))) {
+			const timer = setInterval(() => {
+				const day = isoDay(new Date());
+
+				if (day !== this.today()) {
+					this.today.set(day);
+				}
+			}, 60_000);
+
+			inject(DestroyRef).onDestroy(() => clearInterval(timer));
+		}
+
 		// Open the latest season the user has started, or the first.
 		effect(() => {
 			if (this.season() === 0) {
@@ -58,7 +72,7 @@ export class EpisodesComponent {
 	}
 
 	protected isAired(episode: Episode): boolean {
-		return !!episode.date && episode.date <= this.today;
+		return !!episode.date && episode.date <= this.today();
 	}
 
 	protected toggle(episode: Episode) {
