@@ -32,6 +32,27 @@ export function libraryKey(ref: Pick<MovieRef, 'id' | 'type'>): string {
 	return `${ref.type}-${ref.id}`;
 }
 
+/** A stored or synced item, checked field by field; null when it is not one. */
+function parseItem(value: unknown): LibraryItem | null {
+	const data = (value ?? {}) as Partial<LibraryItem>;
+
+	if (typeof data.id !== 'number' || (data.type !== 'movie' && data.type !== 'tv')) {
+		return null;
+	}
+
+	return {
+		id: data.id,
+		type: data.type,
+		title: String(data.title ?? ''),
+		poster: String(data.poster ?? ''),
+		year: typeof data.year === 'number' ? data.year : null,
+		status: data.status === 'want' || data.status === 'watched' ? data.status : null,
+		reaction: data.reaction === 'like' || data.reaction === 'super' ? data.reaction : null,
+		episodes: Array.isArray(data.episodes) ? data.episodes.filter((entry) => typeof entry === 'string') : [],
+		updatedAt: Number(data.updatedAt) || 0,
+	};
+}
+
 function isEmpty(item: LibraryItem): boolean {
 	return !item.status && !item.reaction && !item.episodes.length;
 }
@@ -59,7 +80,10 @@ export class LibraryService {
 	private readonly _items = signal<Readonly<Record<string, LibraryItem>>>({});
 	private _syncedFor = '';
 	private _wasSignedIn = false;
+	private readonly _ready = signal(!this._auth.signedIn());
 
+	/** False while the first pull after a Google sign-in is running; true for guests and once it ends. */
+	readonly ready = this._ready.asReadonly();
 	readonly items = this._items.asReadonly();
 	/** Newest first. */
 	readonly all = computed(() =>
@@ -102,12 +126,16 @@ export class LibraryService {
 
 			if (signedIn && user && this._syncedFor !== user.id) {
 				this._syncedFor = user.id;
-				void this._pull(user.id).catch(() => (this._syncedFor = ''));
+				this._ready.set(false);
+				void this._pull(user.id)
+					.catch(() => (this._syncedFor = ''))
+					.finally(() => this._ready.set(true));
 			}
 
 			if (!signedIn && this._wasSignedIn) {
 				this._syncedFor = '';
 				this._items.set({});
+				this._ready.set(true);
 			}
 
 			this._wasSignedIn = signedIn;
@@ -184,22 +212,14 @@ export class LibraryService {
 
 	private _read(): Record<string, LibraryItem> {
 		try {
-			const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, Partial<LibraryItem>>;
+			const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, unknown>;
 			const items: Record<string, LibraryItem> = {};
 
 			for (const [key, value] of Object.entries(raw)) {
-				if (value && typeof value.id === 'number' && (value.type === 'movie' || value.type === 'tv')) {
-					items[key] = {
-						id: value.id,
-						type: value.type,
-						title: String(value.title ?? ''),
-						poster: String(value.poster ?? ''),
-						year: typeof value.year === 'number' ? value.year : null,
-						status: value.status === 'want' || value.status === 'watched' ? value.status : null,
-						reaction: value.reaction === 'like' || value.reaction === 'super' ? value.reaction : null,
-						episodes: Array.isArray(value.episodes) ? value.episodes.filter((entry) => typeof entry === 'string') : [],
-						updatedAt: Number(value.updatedAt) || 0,
-					};
+				const item = parseItem(value);
+
+				if (item) {
+					items[key] = item;
 				}
 			}
 
@@ -234,20 +254,10 @@ export class LibraryService {
 		const remote: Record<string, LibraryItem> = {};
 
 		snapshot.forEach((doc) => {
-			const data = doc.data() as Partial<LibraryItem>;
+			const item = parseItem(doc.data());
 
-			if (typeof data.id === 'number' && (data.type === 'movie' || data.type === 'tv')) {
-				remote[doc.id] = {
-					id: data.id,
-					type: data.type,
-					title: String(data.title ?? ''),
-					poster: String(data.poster ?? ''),
-					year: typeof data.year === 'number' ? data.year : null,
-					status: data.status === 'want' || data.status === 'watched' ? data.status : null,
-					reaction: data.reaction === 'like' || data.reaction === 'super' ? data.reaction : null,
-					episodes: Array.isArray(data.episodes) ? data.episodes.filter((entry) => typeof entry === 'string') : [],
-					updatedAt: Number(data.updatedAt) || 0,
-				};
+			if (item) {
+				remote[doc.id] = item;
 			}
 		});
 
@@ -265,6 +275,10 @@ export class LibraryService {
 		this._items.set(merged);
 	}
 
+	/**
+	 * Write an item unless Firestore already holds a newer change of the same title (made on another
+	 * device); then the newer one is taken over here instead. The check and the write are one transaction.
+	 */
 	private async _push(key: string, item: LibraryItem) {
 		if (!this._auth.signedIn()) {
 			return;
@@ -276,6 +290,21 @@ export class LibraryService {
 			return;
 		}
 
-		await firestore.setDoc(firestore.doc(db, 'users', user.uid, 'library', key), item);
+		const ref = firestore.doc(db, 'users', user.uid, 'library', key);
+		const newer = await firestore.runTransaction(db, async (transaction) => {
+			const current = parseItem((await transaction.get(ref)).data());
+
+			if (current && current.updatedAt > item.updatedAt) {
+				return current;
+			}
+
+			transaction.set(ref, item);
+
+			return null;
+		});
+
+		if (newer && this._auth.user()?.id === user.uid) {
+			this._items.update((items) => (items[key] && items[key].updatedAt >= newer.updatedAt ? items : { ...items, [key]: newer }));
+		}
 	}
 }

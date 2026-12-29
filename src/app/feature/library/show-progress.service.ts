@@ -161,7 +161,8 @@ export class ShowProgressService {
 		const next = data.next_episode_to_air;
 		// The seasons around now carry the air dates the calendar needs.
 		const wanted = [...new Set([last?.season_number, next?.season_number].filter((value): value is number => !!value))];
-		const dated = (await Promise.all(wanted.map((season) => this.season(id, season, language).catch(() => [])))).flat();
+		// A failed season fails the whole show, so it is not cached as loaded and the next load retries it.
+		const dated = (await Promise.all(wanted.map((season) => this.season(id, season, language)))).flat();
 
 		const info: ShowInfo = {
 			status: data.status ?? '',

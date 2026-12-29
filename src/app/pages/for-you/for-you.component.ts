@@ -1,5 +1,5 @@
 import { CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { Component, computed, effect, inject, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { LanguageService, TranslateDirective } from '@wawjs/ngx-translate';
 import { LibraryService, MediaType } from '../../feature/library/library.service';
 import { Recommendation, RecommendationsService } from '../../feature/recommendations/recommendations.service';
@@ -38,14 +38,15 @@ export class ForYouComponent {
 	 * What was in the library when the page opened. Titles in it are left out of the list, but only on
 	 * the next visit: a title you act on stays where it is, so its buttons do not move under your finger.
 	 */
-	private readonly _owned = new Set(this._library.owned());
+	private readonly _owned = signal<ReadonlySet<string>>(new Set(this._library.owned()));
+	private _opened = false;
 
 	/** The 152px card plus its 12px bottom gap. */
 	protected readonly rowHeight = 164;
 	protected readonly personal = this._recommendations.personal;
 	protected readonly loading = this._recommendations.loading;
 	protected readonly rows = computed<Row[]>(() => {
-		const owned = this._owned;
+		const owned = this._owned();
 		const personal: Row[] = this._recommendations
 			.list()
 			.filter((item) => !owned.has(`${item.type}-${item.id}`))
@@ -82,8 +83,20 @@ export class ForYouComponent {
 		effect(() => {
 			const language = this._language();
 
-			// Built when the page opens, from the library as it is then.
-			untracked(() => void this._recommendations.refresh(language));
+			// A signed-in user's library is pulled first; the page opens on it, not on an empty copy.
+			if (!this._library.ready()) {
+				return;
+			}
+
+			// Built once, when the page opens, from the library as it is then.
+			untracked(() => {
+				if (!this._opened) {
+					this._opened = true;
+					this._owned.set(new Set(this._library.owned()));
+				}
+
+				void this._recommendations.refresh(language);
+			});
 		});
 	}
 
