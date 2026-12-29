@@ -57,7 +57,8 @@ export interface CalendarEntry extends Episode {
 	watched: boolean;
 }
 
-const MAX_SHOWS = 12;
+/** Shows requested at once, so a long list is loaded in batches. */
+const BATCH = 6;
 
 /**
  * Progress through the shows in the library: how many episodes aired, how many are watched, what to
@@ -71,16 +72,18 @@ export class ShowProgressService {
 	private readonly _requests = new Map<string, Promise<void>>();
 	private readonly _seasons = new Map<string, Promise<Episode[]>>();
 
+	private readonly _language = signal('en');
 	readonly loading = signal(false);
 	readonly failed = signal(false);
 
 	readonly progress = computed<ShowProgress[]>(() => {
 		const info = this._info();
+		const language = this._language();
 
 		return this._library
 			.trackedShows()
 			.map((item) => {
-				const show = info[`${item.id}`];
+				const show = info[`${item.id}:${language}`];
 
 				return show ? this._progressOf(item, show) : null;
 			})
@@ -89,10 +92,11 @@ export class ShowProgressService {
 
 	readonly calendar = computed<CalendarEntry[]>(() => {
 		const info = this._info();
+		const language = this._language();
 		const entries: CalendarEntry[] = [];
 
 		for (const item of this._library.trackedShows()) {
-			for (const episode of info[`${item.id}`]?.dated ?? []) {
+			for (const episode of info[`${item.id}:${language}`]?.dated ?? []) {
 				entries.push({ ...episode, item, watched: item.episodes.includes(episodeKey(episode.season, episode.episode)) });
 			}
 		}
@@ -102,7 +106,10 @@ export class ShowProgressService {
 
 	/** Load what TMDB knows about the tracked shows; shows already loaded for this language are skipped. */
 	async load(language: string) {
-		const shows = this._library.trackedShows().slice(0, MAX_SHOWS);
+		const shows = this._library.trackedShows();
+
+		// Reads of the calendar and the list follow the language of the data they show.
+		this._language.set(language);
 
 		if (!shows.length) {
 			return;
@@ -112,7 +119,9 @@ export class ShowProgressService {
 		this.failed.set(false);
 
 		try {
-			await Promise.all(shows.map((item) => this._show(item.id, language)));
+			for (let index = 0; index < shows.length; index += BATCH) {
+				await Promise.all(shows.slice(index, index + BATCH).map((item) => this._show(item.id, language)));
+			}
 		} catch {
 			this.failed.set(true);
 		} finally {
@@ -176,7 +185,7 @@ export class ShowProgressService {
 			dated,
 		};
 
-		this._info.update((current) => ({ ...current, [`${id}`]: info }));
+		this._info.update((current) => ({ ...current, [`${id}:${language}`]: info }));
 	}
 
 	private _progressOf(item: LibraryItem, show: ShowInfo): ShowProgress {

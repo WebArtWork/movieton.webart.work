@@ -80,6 +80,8 @@ export class LibraryService {
 	private readonly _items = signal<Readonly<Record<string, LibraryItem>>>({});
 	private _syncedFor = '';
 	private _wasSignedIn = false;
+	/** Titles whose last write failed (offline, for example); sent again when the connection is back. */
+	private readonly _pending = new Set<string>();
 	private readonly _ready = signal(!this._auth.signedIn());
 
 	/** False while the first pull after a Google sign-in is running; true for guests and once it ends. */
@@ -107,6 +109,7 @@ export class LibraryService {
 		}
 
 		this._items.set(this._read());
+		addEventListener('online', () => void this._flush());
 
 		// Keep the device copy current.
 		effect(() => {
@@ -207,7 +210,27 @@ export class LibraryService {
 
 		// An emptied title stays as a dated entry, so the removal syncs.
 		this._items.update((items) => ({ ...items, [key]: next }));
-		void this._push(key, next).catch(() => undefined);
+		void this._send(key);
+	}
+
+	/** Send the current version of a title; a failure keeps it queued for the next attempt. */
+	private async _send(key: string) {
+		const item = this._items()[key];
+
+		if (!item) {
+			return;
+		}
+
+		try {
+			await this._push(key, item);
+			this._pending.delete(key);
+		} catch {
+			this._pending.add(key);
+		}
+	}
+
+	private async _flush() {
+		await Promise.all([...this._pending].map((key) => this._send(key)));
 	}
 
 	private _read(): Record<string, LibraryItem> {
@@ -268,11 +291,13 @@ export class LibraryService {
 		for (const [key, item] of Object.entries(local)) {
 			if (!remote[key] || item.updatedAt > remote[key].updatedAt) {
 				merged[key] = item;
-				void this._push(key, item).catch(() => undefined);
+				this._pending.add(key);
 			}
 		}
 
 		this._items.set(merged);
+		// Local titles that are newer than the saved ones are sent now.
+		void this._flush();
 	}
 
 	/**
