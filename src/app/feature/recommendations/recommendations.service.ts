@@ -100,6 +100,8 @@ export class RecommendationsService {
 	private _popularPage = 0;
 	private _popularRun = 0;
 	private _popularLanguage = '';
+	/** The popular page being fetched, so a second caller waits for it instead of returning at once. */
+	private _popularRequest: Promise<void> | null = null;
 
 	readonly list = signal<Recommendation[]>([]);
 	/** True while the first suggestions are loading. */
@@ -212,10 +214,27 @@ export class RecommendationsService {
 			this._popularLanguage = language;
 		}
 
-		if (this.popularLoading() || !this.popularHasMore()) {
+		if (this._popularRequest) {
+			return this._popularRequest;
+		}
+
+		if (!this.popularHasMore()) {
 			return;
 		}
 
+		const request = this._fetchPopular(language);
+		this._popularRequest = request;
+
+		try {
+			await request;
+		} finally {
+			if (this._popularRequest === request) {
+				this._popularRequest = null;
+			}
+		}
+	}
+
+	private async _fetchPopular(language: string) {
 		const run = this._popularRun;
 		this.popularLoading.set(true);
 		this.popularFailed.set(false);
@@ -253,6 +272,7 @@ export class RecommendationsService {
 
 	private _resetPopular() {
 		this._popularRun++;
+		this._popularRequest = null;
 		this._popularPage = 0;
 		this._popularLanguage = '';
 		this.popular.set([]);

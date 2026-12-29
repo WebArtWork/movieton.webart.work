@@ -63,6 +63,8 @@ export class ShortsComponent {
 	/** Identifies the latest player; an older one that finishes loading later is thrown away. */
 	private _mounted = 0;
 	private _active = -1;
+	/** The trailer on screen; a dropped one leaves its index to the next, which must still get a player. */
+	private _activeId = -1;
 
 	constructor() {
 		if (!this._isBrowser) {
@@ -79,6 +81,7 @@ export class ShortsComponent {
 
 			untracked(() => {
 				this._active = -1;
+				this._activeId = -1;
 				this._destroyPlayer();
 				void this._recommendations.refresh(language).then(() => this._feed.start(language));
 			});
@@ -187,11 +190,12 @@ export class ShortsComponent {
 	private _activate(index: number) {
 		const clip = this.clips()[index];
 
-		if (!clip || index === this._active) {
+		if (!clip || (index === this._active && clip.id === this._activeId)) {
 			return;
 		}
 
 		this._active = index;
+		this._activeId = clip.id;
 		this._feed.ensure(index);
 		this._mount(clip);
 		clearTimeout(this._seenTimer);

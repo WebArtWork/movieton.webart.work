@@ -153,8 +153,19 @@ export class ShortsFeedService {
 	}
 
 	private _candidates() {
+		const seen = new Set<number>();
+
+		// The personal list and the popular titles can overlap; each movie is taken once.
 		return [...this._recommendations.list(), ...this._recommendations.popular()]
-			.filter((item) => item.type === 'movie' && !this._tried.has(item.id) && !this._skip.has(`movie-${item.id}`))
+			.filter((item) => {
+				if (item.type !== 'movie' || seen.has(item.id) || this._tried.has(item.id) || this._skip.has(`movie-${item.id}`)) {
+					return false;
+				}
+
+				seen.add(item.id);
+
+				return true;
+			})
 			.map((item) => ({
 				id: item.id,
 				title: item.title,
