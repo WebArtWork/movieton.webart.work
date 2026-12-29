@@ -53,6 +53,9 @@ function parseItem(value: unknown): LibraryItem | null {
 	};
 }
 
+/** The most watched episodes kept for one title; the Firestore rule allows the same number, so it always syncs. */
+export const MAX_EPISODES = 20000;
+
 /** `YYYY-MM-DD` in the user's own time zone; the calendar and the episode lists share it. */
 export function isoDay(date: Date): string {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -175,22 +178,29 @@ export class LibraryService {
 	toggleEpisode(ref: MovieRef, season: number, episode: number) {
 		const key = episodeKey(season, episode);
 
-		this._update(ref, (item) => ({
-			...item,
-			episodes: item.episodes.includes(key) ? item.episodes.filter((value) => value !== key) : [...item.episodes, key],
-		}));
+		this._update(ref, (item) => {
+			if (item.episodes.includes(key)) {
+				return { ...item, episodes: item.episodes.filter((value) => value !== key) };
+			}
+
+			// Past the cap the title could no longer sync, so nothing is added (and nothing is cut).
+			return item.episodes.length >= MAX_EPISODES ? item : { ...item, episodes: [...item.episodes, key] };
+		});
 	}
 
 	/** Mark every listed episode of a season as watched, or clear them. */
 	setSeason(ref: MovieRef, season: number, episodes: readonly number[], watched: boolean) {
 		const keys = new Set(episodes.map((episode) => episodeKey(season, episode)));
 
-		this._update(ref, (item) => ({
-			...item,
-			episodes: watched
-				? [...new Set([...item.episodes, ...keys])]
-				: item.episodes.filter((value) => !keys.has(value)),
-		}));
+		this._update(ref, (item) => {
+			if (!watched) {
+				return { ...item, episodes: item.episodes.filter((value) => !keys.has(value)) };
+			}
+
+			const merged = [...new Set([...item.episodes, ...keys])];
+
+			return merged.length > MAX_EPISODES ? item : { ...item, episodes: merged };
+		});
 	}
 
 	private _update(ref: MovieRef, change: (item: LibraryItem) => LibraryItem) {
