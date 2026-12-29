@@ -1,31 +1,124 @@
 <section class="mx-auto max-w-[var(--container)] px-4 py-6 sm:px-6" aria-labelledby="library-title">
-	<h1 id="library-title" class="text-2xl font-semibold text-[var(--c-text-strong)]" translate>Movie library</h1>
-	<div class="my-4 flex flex-wrap gap-2" role="group" aria-label="Filter by genre">
-		@for (option of [null, ...genres]; track option) {
-			<button
-				class="theme-glass-button theme-focus theme-interactive min-h-11 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 text-sm font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)] aria-pressed:border-[var(--c-active-border)] aria-pressed:bg-[var(--c-active-surface)] aria-pressed:text-[var(--c-active-text)]"
-				[attr.aria-pressed]="genre() === option"
-				(click)="genre.set(option)"
-				type="button"
-			>
-				<span [translate]="option ?? 'All genres'">{{ option ?? 'All genres' }}</span>
-			</button>
-		}
+	<h1 id="library-title" class="text-2xl font-semibold text-[var(--c-text-strong)]" translate>Library</h1>
+
+	<div class="-mx-4 mt-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Library sections" (keydown)="onTabKey($event)">
+		<div class="flex w-max gap-2">
+			@for (item of tabs; track item.id) {
+				<button
+					class="theme-glass-button theme-focus theme-interactive min-h-11 whitespace-nowrap rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 text-sm font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)] aria-selected:border-[var(--c-active-border)] aria-selected:bg-[var(--c-active-surface)] aria-selected:text-[var(--c-active-text)]"
+					[id]="'library-tab-' + item.id"
+					role="tab"
+					[attr.aria-selected]="tab() === item.id"
+					[attr.aria-controls]="'library-panel-' + item.id"
+					[attr.tabindex]="tab() === item.id ? 0 : -1"
+					(click)="tab.set(item.id)"
+					type="button"
+				>
+					<span [translate]="item.label">{{ item.label }}</span>
+					@if (counts()[item.id] !== null) {
+						<span class="ml-1 text-xs opacity-70">{{ counts()[item.id] }}</span>
+					}
+				</button>
+			}
+		</div>
 	</div>
 
-	<ul class="grid gap-3 lg:grid-cols-2">
-		@for (movie of movies(); track movie.tmdbId) {
-			<li
-				app-movie-row
-				class="theme-glass-card min-h-[132px] rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)] px-3 sm:px-4"
-				[title]="movie.title"
-				[link]="['/movie', movie.tmdbId]"
-				[poster]="movie.poster"
-				[tone]="movie.tone"
-				[description]="movie.description"
-			>
-				<span meta>{{ movie.year }} · <span [translate]="movie.genre">{{ movie.genre }}</span></span>
-			</li>
+	<div class="mt-4" [id]="'library-panel-' + tab()" role="tabpanel" [attr.aria-labelledby]="'library-tab-' + tab()" tabindex="0">
+		@let current = tab();
+		@switch (current) {
+			@case ('want') {
+				@if (list().length) {
+					<ul class="grid gap-3 lg:grid-cols-2">
+						@for (item of list(); track item.id + item.type) {
+							<li
+								app-movie-row
+								class="theme-glass-card rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)]"
+								[title]="item.title"
+								[tmdbId]="item.id"
+								[mediaType]="item.type"
+								[year]="item.year"
+								[link]="['/', item.type, item.id]"
+								[poster]="item.poster"
+							>
+								<span meta>
+									{{ item.year }}
+									@if (item.type === 'tv') {
+										· <span translate>TV series</span>
+									}
+								</span>
+							</li>
+						}
+					</ul>
+				} @else {
+					<p class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 text-sm text-[var(--c-text)]" translate>
+						Nothing here yet. Tap the bookmark on a title, or swipe right on a Short, to save it for later.
+					</p>
+				}
+			}
+			@case ('watched') {
+				@if (list().length) {
+					<ul class="grid gap-3 lg:grid-cols-2">
+						@for (item of list(); track item.id + item.type) {
+							<li
+								app-movie-row
+								class="theme-glass-card rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)]"
+								[title]="item.title"
+								[tmdbId]="item.id"
+								[mediaType]="item.type"
+								[year]="item.year"
+								[link]="['/', item.type, item.id]"
+								[poster]="item.poster"
+							>
+								<span meta>
+									{{ item.year }}
+									@if (item.type === 'tv') {
+										· <span translate>TV series</span>
+									}
+								</span>
+							</li>
+						}
+					</ul>
+				} @else {
+					<p class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 text-sm text-[var(--c-text)]" translate>
+						Nothing here yet. Tap the check on a title, or swipe left on a Short, once you have watched it.
+					</p>
+				}
+			}
+			@case ('calendar') {
+				<app-library-calendar />
+			}
+			@case ('browse') {
+				<div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by genre">
+					@for (option of [null, ...genres]; track option) {
+						<button
+							class="theme-glass-button theme-focus theme-interactive min-h-11 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 text-sm font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)] aria-pressed:border-[var(--c-active-border)] aria-pressed:bg-[var(--c-active-surface)] aria-pressed:text-[var(--c-active-text)]"
+							[attr.aria-pressed]="genre() === option"
+							(click)="genre.set(option)"
+							type="button"
+						>
+							<span [translate]="option ?? 'All genres'">{{ option ?? 'All genres' }}</span>
+						</button>
+					}
+				</div>
+				<ul class="grid gap-3 lg:grid-cols-2">
+					@for (movie of movies(); track movie.tmdbId) {
+						<li
+							app-movie-row
+							class="theme-glass-card rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)]"
+							[title]="movie.title"
+							[tmdbId]="movie.tmdbId"
+							[year]="movie.year"
+							[link]="['/movie', movie.tmdbId]"
+							[poster]="movie.poster"
+							[tone]="movie.tone"
+							[description]="movie.description"
+						>
+							<span meta>{{ movie.year }} · <span [translate]="movie.genre">{{ movie.genre }}</span></span>
+						</li>
+					}
+				</ul>
+			}
+			@default never;
 		}
-	</ul>
+	</div>
 </section>

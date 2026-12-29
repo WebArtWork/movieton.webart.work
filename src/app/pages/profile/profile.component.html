@@ -51,10 +51,10 @@
 			}
 		}
 		<ul class="grid w-full grid-cols-3 gap-2 border-t border-[var(--c-border)] pt-4">
-			@for (stat of stats; track stat) {
+			@for (stat of stats(); track stat.label) {
 				<li>
-					<span class="block text-xl font-semibold text-[var(--c-text-strong)]">0</span>
-					<span class="block text-xs text-[var(--c-text-muted)]" [translate]="stat">{{ stat }}</span>
+					<span class="block text-xl font-semibold text-[var(--c-text-strong)]">{{ stat.value }}</span>
+					<span class="block text-xs text-[var(--c-text-muted)]" [translate]="stat.label">{{ stat.label }}</span>
 				</li>
 			}
 		</ul>

@@ -1,19 +1,68 @@
-<cdk-virtual-scroll-viewport class="h-full" [itemSize]="rowHeight" minBufferPx="520" maxBufferPx="1040">
+<p class="mx-auto w-full max-w-[var(--container)] shrink-0 px-4 pt-2 text-xs text-[var(--c-text-muted)] sm:px-6" aria-live="polite">
+	@if (personal()) {
+		<span translate>Suggested from what you watched and liked</span>
+	} @else if (loading()) {
+		<span translate>Finding titles you may like</span>
+	} @else {
+		<span translate>Mark titles as watched and react to get suggestions from your taste</span>
+	}
+</p>
+<cdk-virtual-scroll-viewport class="min-h-0 flex-1" [itemSize]="rowHeight" minBufferPx="520" maxBufferPx="1040">
 	<ul class="mx-auto flow-root max-w-[var(--container)] px-4 pt-3 sm:px-6">
 		<li
-			*cdkVirtualFor="let movie of movies; trackBy: trackTitle"
+			*cdkVirtualFor="let row of rows(); trackBy: trackRow"
 			app-movie-row
-			class="theme-glass-card mb-3 min-h-[132px] rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)] px-3 sm:px-4"
-			[title]="movie.title"
-			[link]="['/movie', movie.tmdbId]"
-			[poster]="movie.poster"
-			[tone]="movie.tone"
-			[description]="movie.description"
+			class="theme-glass-card mb-3 rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)]"
+			[title]="row.title"
+			[tmdbId]="row.id"
+			[mediaType]="row.type"
+			[year]="row.year"
+			[link]="['/', row.type, row.id]"
+			[poster]="row.poster"
+			[description]="row.overview"
 		>
 			<span meta>
-				{{ movie.year }} ·
-				<span [translate]="movie.genre">{{ movie.genre }}</span>
+				{{ row.meta }}
+				@if (row.genre) {
+					· <span [translate]="row.genre">{{ row.genre }}</span>
+				}
 			</span>
+			<!-- The virtual-scroll loop types `row` as any, so these switches cannot end in `@default never`. -->
+			@if (row.reason; as reason) {
+				<p class="truncate text-xs leading-4 text-[var(--c-primary)]">
+					@switch (reason.kind) {
+						@case ('title') {
+							@switch (reason.how) {
+								@case ('loved') {
+									<span translate>Because you loved</span>
+								}
+								@case ('liked') {
+									<span translate>Because you liked</span>
+								}
+								@case ('watched') {
+									<span translate>Because you watched</span>
+								}
+								@case ('want') {
+									<span translate>Because you want to watch</span>
+								}
+							}
+							{{ reason.title }}
+						}
+						@case ('person') {
+							@if (reason.role === 'director') {
+								<span translate>Same director:</span>
+							} @else {
+								<span translate>Same writer:</span>
+							}
+							{{ reason.name }}
+						}
+						@case ('tags') {
+							<span translate>Tags you like:</span>
+							{{ reason.tags.join(', ') }}
+						}
+					}
+				</p>
+			}
 		</li>
 	</ul>
 </cdk-virtual-scroll-viewport>

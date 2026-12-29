@@ -1,0 +1,82 @@
+<section aria-labelledby="episodes-title">
+	<div class="flex flex-wrap items-end justify-between gap-3">
+		<div>
+			<h2 id="episodes-title" class="text-xl font-semibold text-[var(--c-text-strong)]" translate>Episodes</h2>
+			@if (state() === 'ready') {
+				<p class="mt-1 text-sm text-[var(--c-text-muted)]" aria-live="polite">
+					{{ watchedCount() }} / {{ episodes().length }} <span translate>watched</span>
+				</p>
+			}
+		</div>
+		<div class="flex flex-wrap items-center gap-2">
+			<label class="sr-only" for="episodes-season" translate>Season</label>
+			<select
+				id="episodes-season"
+				class="theme-focus min-h-11 w-24 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] pl-4 text-sm font-medium text-[var(--c-text-strong)]"
+				[value]="season()"
+				(change)="pick($event)"
+			>
+				@for (number of seasonNumbers(); track number) {
+					<option [value]="number" [selected]="number === season()">{{ number }}</option>
+				}
+			</select>
+			@if (aired().length) {
+				<button
+					class="theme-interactive theme-focus inline-flex h-11 items-center rounded-full border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 text-sm font-medium text-[var(--c-text-strong)] hover:bg-[var(--c-bg-tertiary)]"
+					(click)="toggleSeason()"
+					type="button"
+				>
+					@if (allWatched()) {
+						<span translate>Clear season</span>
+					} @else {
+						<span translate>Mark season watched</span>
+					}
+				</button>
+			}
+		</div>
+	</div>
+
+	@let current = state();
+	@switch (current) {
+		@case ('loading') {
+			<p class="mt-4 text-sm text-[var(--c-text-muted)]" role="status" translate>Loading episodes</p>
+		}
+		@case ('failed') {
+			<p class="mt-4 text-sm text-[var(--c-text)]" role="alert" translate>Could not load the episodes. Check your connection and try again later.</p>
+		}
+		@case ('ready') {
+			<ol class="mt-4 grid gap-2">
+				@for (episode of episodes(); track episode.episode) {
+					<li>
+						<button
+							class="theme-interactive theme-focus flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-3 py-2 text-left hover:bg-[var(--c-bg-tertiary)] disabled:opacity-60"
+							[class.border-[var(--c-primary)]]="isWatched(episode)"
+							[attr.aria-pressed]="isWatched(episode)"
+							[disabled]="!isAired(episode)"
+							(click)="toggle(episode)"
+							type="button"
+						>
+							<svg class="size-6 shrink-0" [class]="isWatched(episode) ? 'text-[var(--c-primary)]' : 'text-[var(--c-text-muted)]'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="12" cy="12" r="9" [attr.fill]="isWatched(episode) ? 'currentColor' : 'none'" [attr.fill-opacity]="isWatched(episode) ? 0.18 : 0" />
+								<path d="m8 12.5 3 3 5-6" />
+							</svg>
+							<span class="min-w-0 flex-1">
+								<span class="block truncate text-sm font-semibold text-[var(--c-text-strong)]">E{{ episode.episode }}@if (episode.name) { · {{ episode.name }} }</span>
+								<span class="block text-xs text-[var(--c-text-muted)]">
+									{{ dateText(episode.date) }}
+									@if (!isAired(episode)) {
+										@if (episode.date) {
+											·
+										}
+										<span translate>Not aired yet</span>
+									}
+								</span>
+							</span>
+						</button>
+					</li>
+				}
+			</ol>
+		}
+		@default never;
+	}
+</section>
