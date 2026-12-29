@@ -1,6 +1,6 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { tmdbGet, tmdbLanguage } from '../tmdb/tmdb';
-import { episodeKey, LibraryItem, LibraryService } from './library.service';
+import { episodeKey, isoDay, LibraryItem, LibraryService } from './library.service';
 
 interface TmdbEpisodeRef {
 	season_number: number;
@@ -59,6 +59,8 @@ export interface CalendarEntry extends Episode {
 
 /** Shows requested at once, so a long list is loaded in batches. */
 const BATCH = 6;
+/** How long a show lookup is reused before TMDB is asked again. */
+const CACHE_MS = 60 * 60 * 1000;
 
 /**
  * Progress through the shows in the library: how many episodes aired, how many are watched, what to
@@ -71,6 +73,8 @@ export class ShowProgressService {
 	private readonly _info = signal<Readonly<Record<string, ShowInfo>>>({});
 	private readonly _requests = new Map<string, Promise<void>>();
 	private readonly _seasons = new Map<string, Promise<Episode[]>>();
+	private _day = '';
+	private _loadedAt = 0;
 
 	private readonly _language = signal('en');
 	readonly loading = signal(false);
@@ -104,9 +108,19 @@ export class ShowProgressService {
 		return entries.filter((entry) => entry.date).sort((a, b) => a.date.localeCompare(b.date));
 	});
 
-	/** Load what TMDB knows about the tracked shows; shows already loaded for this language are skipped. */
+	/** Load what TMDB knows about the tracked shows; shows loaded recently for this language are skipped. */
 	async load(language: string) {
 		const shows = this._library.trackedShows();
+
+		// New episodes air while the app stays open: lookups are reused for an hour, and not across midnight.
+		const day = isoDay(new Date());
+
+		if (day !== this._day || Date.now() - this._loadedAt > CACHE_MS) {
+			this._requests.clear();
+			this._seasons.clear();
+			this._day = day;
+			this._loadedAt = Date.now();
+		}
 
 		// Reads of the calendar and the list follow the language of the data they show.
 		this._language.set(language);

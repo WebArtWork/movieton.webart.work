@@ -1,4 +1,4 @@
-import { effect, inject, Service, signal, untracked } from '@angular/core';
+import { computed, effect, inject, Service, signal, untracked } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
 import { LibraryItem, LibraryService, MediaType } from '../library/library.service';
 import { TMDB_IMAGES, tmdbGet, tmdbLanguage } from '../tmdb/tmdb';
@@ -72,10 +72,13 @@ export class RecommendationsService {
 	/** True when the list comes from the user's own library, not the sample catalog. */
 	readonly personal = signal(false);
 
+	/** Only the account id counts: a token refresh publishes a new user object with the same id. */
+	private readonly _accountId = computed(() => this._auth.user()?.id ?? null);
+
 	constructor() {
 		// Suggestions belong to one account: a different user (or none) starts from nothing.
 		effect(() => {
-			this._auth.user()?.id;
+			this._accountId();
 			untracked(() => {
 				this._run++;
 				this._lastSignature = '';
@@ -108,6 +111,8 @@ export class RecommendationsService {
 		if (!seeds.length) {
 			this.list.set([]);
 			this.personal.set(false);
+			// An earlier refresh may still be pending; it is no longer current and cannot clear this.
+			this.loading.set(false);
 			return;
 		}
 

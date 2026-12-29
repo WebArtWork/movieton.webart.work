@@ -228,7 +228,11 @@ export class LibraryService {
 
 		try {
 			await this._push(key, item);
-			this._pending.delete(key);
+
+			// A newer change to this title may have been made meanwhile; it stays queued until it is sent.
+			if (this._items()[key]?.updatedAt === item.updatedAt) {
+				this._pending.delete(key);
+			}
 		} catch {
 			this._pending.add(key);
 		}

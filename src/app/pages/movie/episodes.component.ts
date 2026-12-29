@@ -100,12 +100,13 @@ export class EpisodesComponent {
 		try {
 			const episodes = await this._shows.season(id, season, language);
 
-			if (season === this.season()) {
+			// The show can change while a request is out; only its own answer counts.
+			if (season === this.season() && id === this.show().id) {
 				this.episodes.set(episodes);
 				this.state.set('ready');
 			}
 		} catch {
-			if (season === this.season()) {
+			if (season === this.season() && id === this.show().id) {
 				this.state.set('failed');
 			}
 		}
