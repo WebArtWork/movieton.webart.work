@@ -38,7 +38,7 @@ export class ForYouComponent {
 	 * What was in the library when the page opened. Titles in it are left out of the list, but only on
 	 * the next visit: a title you act on stays where it is, so its buttons do not move under your finger.
 	 */
-	private readonly _owned = new Set(Object.keys(this._library.items()));
+	private readonly _owned = new Set(this._library.owned());
 
 	/** The 152px card plus its 12px bottom gap. */
 	protected readonly rowHeight = 164;

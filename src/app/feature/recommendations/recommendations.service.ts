@@ -135,7 +135,7 @@ export class RecommendationsService {
 
 	private async _rank(seeds: Signals[], language: string): Promise<Recommendation[]> {
 		const candidates = new Map<string, Recommendation>();
-		const owned = new Set(Object.keys(this._library.items()));
+		const owned = this._library.owned();
 
 		const add = (result: TmdbResult, type: MediaType, score: number, reason: RecommendationReason) => {
 			const key = `${type}-${result.id}`;

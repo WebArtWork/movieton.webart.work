@@ -32,6 +32,10 @@ export function libraryKey(ref: Pick<MovieRef, 'id' | 'type'>): string {
 	return `${ref.type}-${ref.id}`;
 }
 
+function isEmpty(item: LibraryItem): boolean {
+	return !item.status && !item.reaction && !item.episodes.length;
+}
+
 export function episodeKey(season: number, episode: number): string {
 	return `s${season}e${episode}`;
 }
@@ -43,6 +47,10 @@ export function episodeKey(season: number, episode: number): string {
  * It is saved on the device first. Signed in with Google, it also syncs to `users/{uid}/library/{id}`
  * in Firestore, the newest change of each title wins, so a second device sees the same library.
  * Signing out clears the device copy so the next person on a shared device starts empty.
+ *
+ * A title with nothing left on it (no status, reaction or episodes) is kept as an empty entry with its
+ * time, in memory and in Firestore, so a removal on one device wins over an older copy on another
+ * instead of the older copy coming back.
  */
 @Service()
 export class LibraryService {
@@ -54,7 +62,13 @@ export class LibraryService {
 
 	readonly items = this._items.asReadonly();
 	/** Newest first. */
-	readonly all = computed(() => Object.values(this._items()).sort((a, b) => b.updatedAt - a.updatedAt));
+	readonly all = computed(() =>
+		Object.values(this._items())
+			.filter((item) => !isEmpty(item))
+			.sort((a, b) => b.updatedAt - a.updatedAt),
+	);
+	/** Keys of the titles that are really in the library (removed ones do not count). */
+	readonly owned = computed(() => new Set(this.all().map((item) => libraryKey(item))));
 	readonly wantList = computed(() => this.all().filter((item) => item.status === 'want'));
 	readonly watchedList = computed(() => this.all().filter((item) => item.status === 'watched'));
 	readonly likedList = computed(() => this.all().filter((item) => item.reaction));
@@ -162,14 +176,10 @@ export class LibraryService {
 			...change({ ...base, title: ref.title || base.title, poster: ref.poster || base.poster, year: ref.year ?? base.year }),
 			updatedAt: Date.now(),
 		};
-		const empty = !next.status && !next.reaction && !next.episodes.length;
 
-		this._items.update((items) => {
-			const { [key]: _removed, ...rest } = items;
-
-			return empty ? rest : { ...rest, [key]: next };
-		});
-		void this._push(key, empty ? null : next).catch(() => undefined);
+		// An emptied title stays as a dated entry, so the removal syncs.
+		this._items.update((items) => ({ ...items, [key]: next }));
+		void this._push(key, next).catch(() => undefined);
 	}
 
 	private _read(): Record<string, LibraryItem> {
@@ -215,6 +225,12 @@ export class LibraryService {
 		}
 
 		const snapshot = await firestore.getDocs(firestore.collection(db, 'users', uid, 'library'));
+
+		// The user may have signed out, or switched account, while the request was running.
+		if (this._syncedFor !== uid || !this._auth.signedIn() || this._auth.user()?.id !== uid) {
+			return;
+		}
+
 		const remote: Record<string, LibraryItem> = {};
 
 		snapshot.forEach((doc) => {
@@ -238,6 +254,7 @@ export class LibraryService {
 		const local = this._items();
 		const merged: Record<string, LibraryItem> = { ...remote };
 
+		// The newest change of each title wins, a removal included.
 		for (const [key, item] of Object.entries(local)) {
 			if (!remote[key] || item.updatedAt > remote[key].updatedAt) {
 				merged[key] = item;
@@ -248,7 +265,7 @@ export class LibraryService {
 		this._items.set(merged);
 	}
 
-	private async _push(key: string, item: LibraryItem | null) {
+	private async _push(key: string, item: LibraryItem) {
 		if (!this._auth.signedIn()) {
 			return;
 		}
@@ -259,12 +276,6 @@ export class LibraryService {
 			return;
 		}
 
-		const ref = firestore.doc(db, 'users', user.uid, 'library', key);
-
-		if (item) {
-			await firestore.setDoc(ref, item);
-		} else {
-			await firestore.deleteDoc(ref);
-		}
+		await firestore.setDoc(firestore.doc(db, 'users', user.uid, 'library', key), item);
 	}
 }

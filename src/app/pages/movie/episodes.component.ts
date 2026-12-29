@@ -66,6 +66,11 @@ export class EpisodesComponent {
 
 	/** Mark every aired episode of the season, or clear them when all are already marked. */
 	protected toggleSeason() {
+		// Only for the season on screen, never the previous one while a new one loads.
+		if (this.state() !== 'ready' || this.episodes()[0]?.season !== this.season()) {
+			return;
+		}
+
 		const aired = this.aired();
 		const all = aired.length > 0 && aired.every((episode) => this.isWatched(episode));
 
@@ -90,6 +95,7 @@ export class EpisodesComponent {
 
 	private async _load(id: number, season: number, language: string) {
 		this.state.set('loading');
+		this.episodes.set([]);
 
 		try {
 			const episodes = await this._shows.season(id, season, language);
