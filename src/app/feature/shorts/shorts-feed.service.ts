@@ -54,6 +54,8 @@ export class ShortsFeedService {
 	start(language: string) {
 		this._run++;
 		this._language = language;
+		// An explicit retry also tries a failed popular request again.
+		this._recommendations.clearPopularFailure();
 		this._tried.clear();
 		this._skip = new Set(this._library.owned());
 

@@ -146,6 +146,8 @@ export class RecommendationsService {
 
 	/** Rebuild the list when the library or the app language changed since the last call. */
 	async refresh(language: string) {
+		// Popular titles come in the app language too; a change drops them even if no page is asked for.
+		this._syncPopularLanguage(language);
 		const now = Date.now();
 		const seeds = this._library
 			.all()
@@ -209,10 +211,7 @@ export class RecommendationsService {
 
 	/** Load the next page of popular titles (20), starting over when the app language changed. */
 	async loadPopular(language: string) {
-		if (this._popularLanguage !== language) {
-			this._resetPopular();
-			this._popularLanguage = language;
-		}
+		this._syncPopularLanguage(language);
 
 		if (this._popularRequest) {
 			return this._popularRequest;
@@ -232,6 +231,19 @@ export class RecommendationsService {
 				this._popularRequest = null;
 			}
 		}
+	}
+
+	/** Start the popular titles over when the app language is not the one they were loaded in. */
+	private _syncPopularLanguage(language: string) {
+		if (this._popularLanguage !== language) {
+			this._resetPopular();
+			this._popularLanguage = language;
+		}
+	}
+
+	/** Let the next `loadPopular` try again after a failed one (a "Try again" button). */
+	clearPopularFailure() {
+		this.popularFailed.set(false);
 	}
 
 	private async _fetchPopular(language: string) {
