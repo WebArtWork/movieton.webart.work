@@ -28,7 +28,9 @@
 		@let current = tab();
 		@switch (current) {
 			@case ('foryou') {
-				<app-library-for-you />
+				@if (rendered()) {
+					<app-library-for-you />
+				}
 			}
 			@case ('want') {
 				@if (list().length) {
@@ -57,7 +59,7 @@
 							</li>
 						}
 					</ul>
-				} @else {
+				} @else if (rendered()) {
 					<p class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 text-sm text-[var(--c-text)]" translate>
 						Nothing here yet. Tap the bookmark on a title, or swipe right on a Short, to save it for later.
 					</p>
@@ -90,14 +92,16 @@
 							</li>
 						}
 					</ul>
-				} @else {
+				} @else if (rendered()) {
 					<p class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-6 text-sm text-[var(--c-text)]" translate>
 						Nothing here yet. Tap the check on a title, or swipe left on a Short, once you have watched it.
 					</p>
 				}
 			}
 			@case ('calendar') {
-				<app-library-calendar />
+				@if (rendered()) {
+					<app-library-calendar />
+				}
 			}
 			@case ('worlds') {
 				<ul class="grid gap-3 lg:grid-cols-2">

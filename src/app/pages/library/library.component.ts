@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LanguageService, TranslateDirective } from '@wawjs/ngx-translate';
@@ -44,10 +44,15 @@ export class LibraryComponent {
 
 	/** The tab in the address; an address with an unknown tab shows the first one. */
 	protected readonly tab = computed<Tab>(() => TABS.find((item) => item.slug === this._slug().get('tab'))?.id ?? 'foryou');
+	/**
+	 * False on the server and during the first browser render. Whatever comes from this device (the saved
+	 * lists, their counts, the cached covers) waits for it, so the prerendered page and hydration match.
+	 */
+	protected readonly rendered = signal(false);
 	protected readonly counts = computed<Record<Tab, number | null>>(() => ({
 		foryou: null,
-		want: this._library.wantList().length,
-		watched: this._library.watchedList().length,
+		want: this.rendered() ? this._library.wantList().length : null,
+		watched: this.rendered() ? this._library.watchedList().length : null,
 		calendar: null,
 		browse: null,
 		worlds: null,
@@ -57,9 +62,13 @@ export class LibraryComponent {
 		return this._details.summary(item, this.language());
 	}
 
-	protected readonly list = computed<LibraryItem[]>(() =>
-		this.tab() === 'watched' ? this._library.watchedList() : this._library.wantList(),
-	);
+	protected readonly list = computed<LibraryItem[]>(() => {
+		if (!this.rendered()) {
+			return [];
+		}
+
+		return this.tab() === 'watched' ? this._library.watchedList() : this._library.wantList();
+	});
 
 	protected readonly worlds = WORLDS;
 	protected readonly kindLabel = KIND_LABELS;
@@ -80,6 +89,8 @@ export class LibraryComponent {
 	protected readonly sample = SAMPLE_CATALOG;
 
 	constructor() {
+		afterNextRender(() => this.rendered.set(true));
+
 		effect(() => {
 			const language = this.language();
 			const items = this.tab() === 'want' || this.tab() === 'watched' ? this.list() : [];
@@ -90,7 +101,7 @@ export class LibraryComponent {
 		});
 
 		effect(() => {
-			if (this.tab() === 'worlds') {
+			if (this.rendered() && this.tab() === 'worlds') {
 				void this._worlds.start();
 			}
 		});

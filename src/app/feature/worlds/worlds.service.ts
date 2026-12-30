@@ -13,7 +13,7 @@ const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 @Service()
 export class WorldsService {
 	private readonly _browser = isPlatformBrowser(inject(PLATFORM_ID));
-	private readonly _known = new Map<string, { poster: string; at: number }>(this._read());
+	private readonly _known = new Map<string, { poster: string; at: number }>();
 	private readonly _version = signal(0);
 	private _started = false;
 
@@ -24,13 +24,22 @@ export class WorldsService {
 		return this._known.get(world.slug)?.poster ?? '';
 	}
 
-	/** Fetches the covers that are missing, a few at a time; call once when the list opens. */
+	/**
+	 * Restores the covers kept on this device and fetches the missing ones, a few at a time. Call when the
+	 * list has opened in the browser and has rendered once, so hydration sees the same page as the server.
+	 */
 	async start() {
 		if (this._started || !this._browser) {
 			return;
 		}
 
 		this._started = true;
+
+		for (const [slug, cover] of this._read()) {
+			this._known.set(slug, cover);
+		}
+
+		this._version.update((n) => n + 1);
 		const missing = WORLDS.filter((world) => {
 			const known = this._known.get(world.slug);
 
