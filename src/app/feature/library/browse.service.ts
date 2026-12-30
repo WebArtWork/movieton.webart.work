@@ -14,6 +14,7 @@ export interface BrowseMovie {
 	overview: string;
 	poster: string;
 	genres: string;
+	rating: number | null;
 }
 
 interface TmdbGenres {
@@ -30,6 +31,7 @@ interface TmdbDiscover {
 		overview?: string;
 		poster_path?: string | null;
 		genre_ids?: number[];
+		vote_average?: number;
 	}[];
 }
 
@@ -152,6 +154,7 @@ export class BrowseService {
 					title: movie.title,
 					year: movie.release_date ? Number(movie.release_date.slice(0, 4)) || null : null,
 					overview: movie.overview ?? '',
+					rating: movie.vote_average ? Math.round(movie.vote_average * 10) / 10 : null,
 					poster: movie.poster_path ? TMDB_IMAGES + 'w342' + movie.poster_path : '',
 					genres: (movie.genre_ids ?? [])
 						.slice(0, 2)

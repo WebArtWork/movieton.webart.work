@@ -45,9 +45,13 @@ export const routes: Routes = [
 	pageRoute('shorts', 'Shorts', () =>
 		import('./pages/shorts/shorts.component').then((m) => m.ShortsComponent),
 	),
-	pageRoute('library', 'Library', () =>
-		import('./pages/library/library.component').then((m) => m.LibraryComponent),
-	),
+	// Each Library tab has its own address (`/library/worlds`); `/library` opens the first tab.
+	{ path: 'library', pathMatch: 'full', redirectTo: 'library/for-you' },
+	{
+		path: 'library/:tab',
+		data: { page: 'Library', meta: buildRouteMeta(companyProfile, '/library') },
+		loadComponent: () => import('./pages/library/library.component').then((m) => m.LibraryComponent),
+	},
 	...(['movie', 'tv'] as const).map((type) => ({
 		path: `${type}/:id`,
 		data: {
@@ -65,6 +69,14 @@ export const routes: Routes = [
 		},
 		loadComponent: () =>
 			import('./pages/person/person.component').then((m) => m.PersonComponent),
+	},
+	{
+		path: 'world/:slug',
+		data: {
+			page: 'World',
+			meta: { ...buildRouteMeta(companyProfile, '/world'), robots: 'noindex, follow' },
+		},
+		loadComponent: () => import('./pages/world/world.component').then((m) => m.WorldComponent),
 	},
 	pageRoute('profile', 'Profile', () =>
 		import('./pages/profile/profile.component').then((m) => m.ProfileComponent),

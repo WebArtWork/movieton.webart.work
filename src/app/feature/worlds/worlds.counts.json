@@ -1,0 +1,97 @@
+{
+	"updated": "2026-12-30",
+	"counts": {
+		"middle-earth": {
+			"movies": 10,
+			"series": 1
+		},
+		"marvel": {
+			"movies": 63,
+			"series": 32
+		},
+		"dc": {
+			"movies": 30,
+			"series": 9
+		},
+		"star-wars": {
+			"movies": 12,
+			"series": 10
+		},
+		"wizarding-world": {
+			"movies": 11,
+			"series": 0
+		},
+		"westeros": {
+			"movies": 0,
+			"series": 3
+		},
+		"star-trek": {
+			"movies": 14,
+			"series": 11
+		},
+		"the-walking-dead": {
+			"movies": 0,
+			"series": 7
+		},
+		"dune": {
+			"movies": 4,
+			"series": 2
+		},
+		"the-witcher": {
+			"movies": 2,
+			"series": 2
+		},
+		"alien-predator": {
+			"movies": 15,
+			"series": 1
+		},
+		"the-matrix": {
+			"movies": 5,
+			"series": 0
+		},
+		"terminator": {
+			"movies": 6,
+			"series": 2
+		},
+		"planet-of-the-apes": {
+			"movies": 10,
+			"series": 2
+		},
+		"resident-evil": {
+			"movies": 11,
+			"series": 2
+		},
+		"underworld": {
+			"movies": 5,
+			"series": 0
+		},
+		"james-bond": {
+			"movies": 26,
+			"series": 1
+		},
+		"fast-furious": {
+			"movies": 11,
+			"series": 1
+		},
+		"mission-impossible": {
+			"movies": 8,
+			"series": 1
+		},
+		"jurassic-park": {
+			"movies": 7,
+			"series": 2
+		},
+		"john-wick": {
+			"movies": 5,
+			"series": 1
+		},
+		"halo": {
+			"movies": 0,
+			"series": 4
+		},
+		"mortal-kombat": {
+			"movies": 8,
+			"series": 2
+		}
+	}
+}

@@ -2,7 +2,7 @@
 	<!-- The top bar already names the page; the heading stays for screen readers only. -->
 	<h1 id="library-title" class="sr-only" translate>Library</h1>
 
-	<div class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Library sections" (keydown)="onTabKey($event)">
+	<div class="-mx-4 overflow-x-auto overscroll-x-contain px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Library sections" (keydown)="onTabKey($event)">
 		<div class="flex w-max gap-2">
 			@for (item of tabs; track item.id) {
 				<button
@@ -12,7 +12,7 @@
 					[attr.aria-selected]="tab() === item.id"
 					[attr.aria-controls]="'library-panel-' + item.id"
 					[attr.tabindex]="tab() === item.id ? 0 : -1"
-					(click)="tab.set(item.id)"
+					(click)="open(item.slug)"
 					type="button"
 				>
 					<span [translate]="item.label">{{ item.label }}</span>
@@ -43,9 +43,13 @@
 								[year]="item.year"
 								[link]="['/', item.type, item.id]"
 								[poster]="item.poster"
+								[description]="summary(item)?.overview ?? ''"
 							>
 								<span meta>
 									{{ item.year }}
+									@if (summary(item)?.rating; as rating) {
+										· ★ {{ rating }}
+									}
 									@if (item.type === 'tv') {
 										· <span translate>TV series</span>
 									}
@@ -72,9 +76,13 @@
 								[year]="item.year"
 								[link]="['/', item.type, item.id]"
 								[poster]="item.poster"
+								[description]="summary(item)?.overview ?? ''"
 							>
 								<span meta>
 									{{ item.year }}
+									@if (summary(item)?.rating; as rating) {
+										· ★ {{ rating }}
+									}
 									@if (item.type === 'tv') {
 										· <span translate>TV series</span>
 									}
@@ -90,6 +98,32 @@
 			}
 			@case ('calendar') {
 				<app-library-calendar />
+			}
+			@case ('worlds') {
+				<ul class="grid gap-3 lg:grid-cols-2">
+					@for (world of worlds; track world.slug) {
+						<li
+							app-movie-row
+							class="theme-glass-card rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)]"
+							[title]="world.name"
+							[link]="['/world', world.slug]"
+							[poster]="worldCover(world)"
+							[tone]="world.tone"
+							[description]="blurb(world)"
+						>
+							<ul class="mt-1 flex flex-wrap gap-1">
+								@for (tag of tags(world); track tag.kind) {
+									<li class="inline-flex items-center gap-1 rounded-full border border-[var(--c-border)] bg-[var(--c-bg-tertiary)] px-2 py-0.5 text-xs leading-4 text-[var(--c-text-strong)]">
+										<span [translate]="kindLabel[tag.kind]">{{ kindLabel[tag.kind] }}</span>
+										@if (tag.count !== null) {
+											<span class="font-semibold text-[var(--c-primary)]">{{ tag.count }}</span>
+										}
+									</li>
+								}
+							</ul>
+						</li>
+					}
+				</ul>
 			}
 			@case ('browse') {
 				<div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by genre">
@@ -143,7 +177,7 @@
 								[poster]="movie.poster"
 								[description]="movie.overview"
 							>
-								<span meta>{{ movie.year }}@if (movie.genres) { · {{ movie.genres }} }</span>
+								<span meta>{{ movie.year }}@if (movie.rating) { · ★ {{ movie.rating }} }@if (movie.genres) { · {{ movie.genres }} }</span>
 							</li>
 						}
 					</ul>

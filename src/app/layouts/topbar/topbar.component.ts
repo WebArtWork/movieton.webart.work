@@ -7,6 +7,7 @@ import { LanguageService, TranslateService } from '@wawjs/ngx-translate';
 import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../../feature/auth/auth.service';
 import { AdminAccessService } from '../../feature/admin/admin-access.service';
+import { PageTitleService } from './page-title.service';
 
 /**
  * The topbar holds the logo, the current page name, the feedback button and the profile entry.
@@ -21,6 +22,7 @@ import { AdminAccessService } from '../../feature/admin/admin-access.service';
 })
 export class TopbarComponent {
 	private readonly _router = inject(Router);
+	private readonly _pageTitle = inject(PageTitleService);
 	private readonly _route = inject(ActivatedRoute);
 	private readonly _translateService = inject(TranslateService);
 	private readonly _languageService = inject(LanguageService);
@@ -60,7 +62,7 @@ export class TopbarComponent {
 
 	protected readonly pageName = computed(() => {
 		this._languageService.language();
-		const name = this._pageName();
+		const name = this._pageTitle.override() ?? this._pageName();
 
 		return name ? this._translateService.translate(name)() : '';
 	});

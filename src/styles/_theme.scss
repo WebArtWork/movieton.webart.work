@@ -43,7 +43,7 @@
   --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.08);
 
   /* typography */
-  --ff-base: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  --ff-base: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   --fs: 16px;
   --letter-spacing: 0.1px;
 
@@ -96,9 +96,10 @@ html[data-mode='dark'] {
   --c-bg-tertiary: rgba(31, 87, 88, 0.64);
   --c-accent: #88f0e6;
   --c-accent-soft: rgba(101, 232, 220, 0.16);
+  /* One glow in the top left corner on a dark base, the same on every page and screen. */
   --page-glow: radial-gradient(ellipse 42rem 34rem at 0% -4%, #00868c 0%, transparent 77%),
-    radial-gradient(ellipse 42rem 36rem at 100% 72%, #007a80 0%, transparent 80%),
-    radial-gradient(ellipse 65rem 45rem at 45% 35%, #0b4144 0%, transparent 85%);
+    radial-gradient(ellipse 42rem 36rem at 100% 72%, rgba(0, 122, 128, 0.3) 0%, transparent 80%),
+    radial-gradient(ellipse 65rem 45rem at 45% 35%, rgba(11, 65, 68, 0.45) 0%, transparent 85%);
   --glass-sheen: rgba(193, 255, 246, 0.13);
   --glass-wash: linear-gradient(150deg, var(--glass-sheen), transparent 70%);
   --glass-rim: inset 0 0 0 1px rgba(193, 255, 246, 0.08);

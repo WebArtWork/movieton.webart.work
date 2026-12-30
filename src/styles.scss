@@ -1,8 +1,14 @@
 @use 'tailwindcss';
 @use './styles/theme';
 
+/*
+ * Nothing may widen the page. `clip` (not `hidden`) keeps position: sticky working and, on iOS Safari,
+ * stops a stray wide element from letting the whole page pan sideways.
+ */
 html,
 body {
+	overflow-x: clip;
+	overscroll-behavior-x: none;
 	background: var(--c-bg-primary);
 	color: var(--c-text);
 	font-family: var(--ff-base);
@@ -13,8 +19,20 @@ body {
 body {
 	min-height: 100vh;
 	margin: 0;
+}
+
+/*
+ * The colour glow sits on the screen, not on the page: a layer fixed to the viewport. As the body's own
+ * background (`background-attachment: fixed`) it was spread over the whole page on iOS, which ignores
+ * that setting, so a long page looked dark and a short one (Profile, Search) bright teal.
+ */
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
 	background-image: var(--page-glow);
-	background-attachment: fixed;
+	pointer-events: none;
 }
 
 .theme-logo {
