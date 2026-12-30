@@ -9,7 +9,7 @@
 					[attr.aria-selected]="tab() === item.id"
 					[attr.aria-controls]="'world-panel-' + item.id"
 					[attr.tabindex]="tab() === item.id ? 0 : -1"
-					(click)="tab.set(item.id)"
+					(click)="open(item.id)"
 					type="button"
 				>
 					<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="item.icon" /></svg>

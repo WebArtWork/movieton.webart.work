@@ -698,6 +698,42 @@ const releaseCatalog: Readonly<Partial<Record<string, {
 	series: readonly WorldRelease[];
 }>>> = releases;
 
+/** Words of a role label that are a rank or a title, not part of the character's name. */
+const ROLE_TITLES = new Set(['the', 'of', 'dr', 'captain', 'lt', 'lieutenant', 'commander', 'queen', 'king', 'princess', 'prince', 'lady', 'ser', 'sir']);
+
+/** Role labels TMDB uses that share no word with the curated name of the same character. */
+const ROLE_ALIASES: Readonly<Record<string, readonly string[]>> = { 'the t-800': ['terminator'] };
+
+/** The names inside a role label: `Tony Stark / Iron Man (voice)` holds two. */
+function roleNames(role: string): string[][] {
+	return role
+		.toLowerCase()
+		.replace(/’/g, "'")
+		.replace(/\(.*?\)/g, '')
+		.split('/')
+		.map((name) => name.split(/\s+/).filter((word) => word && !ROLE_TITLES.has(word)))
+		.filter((words) => words.length > 0);
+}
+
+/**
+ * Whether a credited role is a curated character under another label (`Frodo`, `Sam`, `Captain
+ * Jean-Luc Picard`). Ask only about the same performer: a shared word alone proves nothing.
+ */
+function isSameRole(curated: string, credited: string): boolean {
+	const names = [curated, ...(ROLE_ALIASES[curated.toLowerCase()] ?? [])].flatMap(roleNames);
+	const within = (part: string[], whole: string[]) => part.every((word) => whole.includes(word));
+
+	return roleNames(credited).some((role) =>
+		names.some(
+			(name) =>
+				within(role, name) ||
+				within(name, role) ||
+				// a short form of the first name: Sam for Samwise
+				(role.length === 1 && role[0].length >= 3 && name[0].startsWith(role[0])),
+		),
+	);
+}
+
 function addScreenCredits(
 	guide: WorldGuide,
 	entities: readonly GuideEntity[],
@@ -728,7 +764,13 @@ function addScreenCredits(
 				portraits.set(credit.name, credit.profilePath);
 			}
 			const key = castKey(credit.character, credit.name);
-			const id = roles.get(key) ?? `credit-${type}-${release.id}-${index}`;
+			const alias = () =>
+				guide.characters.find(
+					(character) =>
+						character.actors.some((actor) => actor.name === credit.name) &&
+						isSameRole(character.name, credit.character),
+				)?.id;
+			const id = roles.get(key) ?? alias() ?? `credit-${type}-${release.id}-${index}`;
 			const existing = characters.get(id);
 			const actor = { name: credit.name, entity: entity.id };
 

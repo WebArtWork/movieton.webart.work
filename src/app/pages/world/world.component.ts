@@ -1,5 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import { Component, computed, DestroyRef, effect, inject, PLATFORM_ID, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateDirective } from '@wawjs/ngx-translate';
@@ -36,28 +35,28 @@ export class WorldComponent {
 	});
 
 	protected readonly tabs = TABS;
-	private readonly _browser = isPlatformBrowser(inject(PLATFORM_ID));
-	protected readonly tab = signal<Tab>(this._savedTab());
+	protected readonly tab = signal<Tab>('releases');
 	protected readonly guide = computed(() => worldGuide(this._slug()));
 
 	constructor() {
 		const title = inject(PageTitleService);
 
-		// the tab last pressed comes back the next time a world opens
-		effect(() => {
-			const tab = this.tab();
-
-			if (this._browser) {
-				try {
-					localStorage.setItem(TAB_KEY, tab);
-				} catch {
-					// Storage blocked: the choice lasts for this visit.
-				}
-			}
-		});
-
+		// The prerendered page always shows Releases, so the saved tab comes back only after the first
+		// browser render: restoring it earlier would not match the server's markup during hydration.
+		afterNextRender(() => this.tab.set(this._savedTab()));
 		effect(() => title.override.set(worldBySlug(this._slug())?.name ?? null));
 		inject(DestroyRef).onDestroy(() => title.override.set(null));
+	}
+
+	/** Opens a tab and remembers it for the next world. */
+	protected open(tab: Tab) {
+		this.tab.set(tab);
+
+		try {
+			localStorage.setItem(TAB_KEY, tab);
+		} catch {
+			// Storage blocked: the choice lasts for this visit.
+		}
 	}
 
 	/** Arrow keys move between tabs, like any tab list. */
@@ -71,13 +70,17 @@ export class WorldComponent {
 		const index = TABS.findIndex((item) => item.id === this.tab());
 		const next = TABS[(index + step + TABS.length) % TABS.length];
 
-		this.tab.set(next.id);
+		this.open(next.id);
 		document.getElementById('world-tab-' + next.id)?.focus();
 	}
 
 	private _savedTab(): Tab {
-		const saved = this._browser ? localStorage.getItem(TAB_KEY) : null;
+		try {
+			const saved = localStorage.getItem(TAB_KEY);
 
-		return TABS.some((item) => item.id === saved) ? (saved as Tab) : 'releases';
+			return TABS.some((item) => item.id === saved) ? (saved as Tab) : 'releases';
+		} catch {
+			return 'releases';
+		}
 	}
 }
