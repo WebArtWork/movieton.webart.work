@@ -1,4 +1,4 @@
-import { Route, Routes } from '@angular/router';
+import { Route, Routes, UrlSegment } from '@angular/router';
 import { buildRouteMeta } from '@wawjs/ngx-default';
 import { companyProfile } from './feature/company/company.data';
 import { adminGuard } from './feature/admin/admin.guard';
@@ -72,6 +72,11 @@ export const routes: Routes = [
 	},
 	{
 		path: 'world/:slug',
+		// An unknown slug does not match, so it ends on the not-found page. Loaded lazily to stay out of the first download.
+		canMatch: [
+			async (_route: Route, segments: UrlSegment[]) =>
+				!!(await import('./feature/worlds/worlds.data')).worldBySlug(segments[1]?.path ?? null),
+		],
 		data: {
 			page: 'World',
 			meta: { ...buildRouteMeta(companyProfile, '/world'), robots: 'noindex, follow' },

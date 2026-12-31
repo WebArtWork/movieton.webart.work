@@ -25,6 +25,7 @@ const get = async (path) => {
 };
 const q = encodeURIComponent;
 const missing = [];
+const unresolved = [];
 
 async function discover(type, keyword) {
 	const items = [];
@@ -61,7 +62,7 @@ for (const [slug, s] of Object.entries(WORLD_SOURCES)) {
 		const hit = name.startsWith('#') ? { id: name.slice(1) } : (await get('/search/collection?query=' + q(name))).results?.[0];
 
 		if (!hit) {
-			missing.push(`${slug}: collection ${name}`);
+			unresolved.push(`${slug}: collection ${name}`);
 			continue;
 		}
 
@@ -118,6 +119,11 @@ for (const [slug, s] of Object.entries(WORLD_SOURCES)) {
 
 if (missing.length) {
 	console.log('\nNot counted:\n  ' + missing.join('\n  '));
+}
+
+if (unresolved.length) {
+	// a partial result must not replace the saved counts or catalog
+	throw new Error('Collections not found on TMDB:\n  ' + unresolved.join('\n  '));
 }
 
 if (writeCatalog) {

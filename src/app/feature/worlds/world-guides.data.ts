@@ -765,7 +765,7 @@ function addScreenCredits(
 			}
 			const key = castKey(credit.character, credit.name);
 			const alias = () =>
-				guide.characters.find(
+				[...characters.values()].find(
 					(character) =>
 						character.actors.some((actor) => actor.name === credit.name) &&
 						isSameRole(character.name, credit.character),

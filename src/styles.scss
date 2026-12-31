@@ -9,11 +9,15 @@ html,
 body {
 	overflow-x: clip;
 	overscroll-behavior-x: none;
-	background: var(--c-bg-primary);
 	color: var(--c-text);
 	font-family: var(--ff-base);
 	font-size: var(--fs);
 	letter-spacing: var(--letter-spacing);
+}
+
+/* On the root only: a background on body would paint over the glow layer behind it. */
+html {
+	background: var(--c-bg-primary);
 }
 
 body {

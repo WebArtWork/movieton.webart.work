@@ -3596,9 +3596,58 @@
 						"profilePath": "/dIfHIt1pgnYW9oCksc0DdoY5Mt5.jpg"
 					}
 				]
+			},
+			{
+				"id": 1061474,
+				"title": "Superman",
+				"released": "2025-07-09",
+				"cast": [
+					{
+						"name": "David Corenswet",
+						"character": "Superman",
+						"profilePath": "/yoQxpUPt3le9zY4Sab3g2ANy4CE.jpg"
+					},
+					{
+						"name": "Rachel Brosnahan",
+						"character": "Lois Lane",
+						"profilePath": "/rO0QB7J89EpS4LmPWR2Zg5Qd6vY.jpg"
+					},
+					{
+						"name": "Nicholas Hoult",
+						"character": "Lex Luthor",
+						"profilePath": "/pXm8GWTm9eIA8pUGOjvmYjlxamu.jpg"
+					},
+					{
+						"name": "Edi Gathegi",
+						"character": "Mr. Terrific",
+						"profilePath": "/dt8yMyycDlzxkjhmuuJJ4tXDbp4.jpg"
+					}
+				]
 			}
 		],
 		"series": [
+			{
+				"id": 225171,
+				"title": "Pluribus",
+				"released": "2025-11-06",
+				"cast": [
+					{
+						"name": "Rhea Seehorn",
+						"character": "Carol Sturka",
+						"profilePath": "/zQ0vDZ2MzwKvnfJRxOwx5xm7kJw.jpg"
+					},
+					{
+						"name": "Karolina Wydra",
+						"character": "Zosia",
+						"profilePath": "/iiouBB59K0vjLyBv2yEVZzGmTCm.jpg"
+					},
+					{
+						"name": "Carlos-Manuel Vesga",
+						"character": "Manousos Oviedo",
+						"profilePath": "/ncLeNIfbbSiJbUa8AlQqv6CMe3U.jpg"
+					}
+				]
+			},
 			{
 				"id": 95057,
 				"title": "Superman & Lois",
@@ -6441,7 +6490,7 @@
 					{
 						"name": "Yahya Abdul-Mateen II",
 						"character": "Morpheus / Agent Smith",
-						"profilePath": "/aBDebGZs2pAucyaK4EhHVJGm0Xu.jpg"
+						"profilePath": "/iyciE4Wgc07gQDvipd3gbZD01a1.jpg"
 					},
 					{
 						"name": "Jonathan Groff",

@@ -25,7 +25,7 @@
 						<span [translate]="kindLabel[entity.kind]">{{ kindLabel[entity.kind] }}</span>
 						@if (mode() === 'release') {
 							@if (!entity.releaseOnly) {
-								· {{ eraName(entity) }}, {{ entity.storyLabel }}
+								· <span [translate]="eraName(entity)">{{ eraName(entity) }}</span>, {{ entity.storyLabel }}
 							}
 						} @else {
 							· {{ entity.storyLabel }} · {{ entity.releasedLabel }}

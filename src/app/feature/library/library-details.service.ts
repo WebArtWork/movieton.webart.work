@@ -37,12 +37,7 @@ export class LibraryDetailsService {
 
 	/** Fetches the summaries that are missing, a few at a time. */
 	async ensure(items: readonly Pick<LibraryItem, 'id' | 'type'>[], language: string) {
-		const missing = items.filter((item) => {
-			const key = this._key(item, language);
-			const known = this._cache.get(key);
-
-			return !this._pending.has(key) && (!known || Date.now() - known.at > MAX_AGE);
-		});
+		const missing = items.filter((item) => this._needs(this._key(item, language)));
 
 		for (let i = 0; i < missing.length; i += 4) {
 			await Promise.all(missing.slice(i, i + 4).map((item) => this._load(item, language)));
@@ -51,6 +46,12 @@ export class LibraryDetailsService {
 
 	private async _load(item: Pick<LibraryItem, 'id' | 'type'>, language: string) {
 		const key = this._key(item, language);
+
+		// asked again here: an overlapping call may have taken this title since the list was made
+		if (!this._needs(key)) {
+			return;
+		}
+
 		this._pending.add(key);
 
 		try {
@@ -70,6 +71,12 @@ export class LibraryDetailsService {
 		} finally {
 			this._pending.delete(key);
 		}
+	}
+
+	private _needs(key: string) {
+		const known = this._cache.get(key);
+
+		return !this._pending.has(key) && (!known || Date.now() - known.at > MAX_AGE);
 	}
 
 	private _key(item: Pick<LibraryItem, 'id' | 'type'>, language: string) {

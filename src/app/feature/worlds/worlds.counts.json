@@ -1,5 +1,5 @@
 {
-	"updated": "2026-12-30",
+	"updated": "2026-12-31",
 	"counts": {
 		"middle-earth": {
 			"movies": 10,
@@ -10,8 +10,8 @@
 			"series": 32
 		},
 		"dc": {
-			"movies": 30,
-			"series": 9
+			"movies": 31,
+			"series": 10
 		},
 		"star-wars": {
 			"movies": 12,
