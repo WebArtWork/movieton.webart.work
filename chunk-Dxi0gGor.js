@@ -1,0 +1,1 @@
+import{i as t,n as d,r as l,t as a}from"./chunk-Bjb3r6Ky.js";export{d as worldBySlug};

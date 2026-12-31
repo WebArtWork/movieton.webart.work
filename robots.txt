@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://movieton.webart.work/sitemap.xml
