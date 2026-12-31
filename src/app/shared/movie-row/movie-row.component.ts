@@ -19,7 +19,7 @@ import { PosterTone } from '../sample-movies';
 	templateUrl: './movie-row.component.html',
 	host: {
 		class:
-			'relative grid h-[152px] grid-cols-[auto_1fr] overflow-hidden border-b border-[var(--c-border)] transition-colors hover:bg-[var(--c-bg-secondary)] has-[a:focus-visible]:bg-[var(--c-bg-secondary)]',
+			'relative grid h-[152px] grid-cols-[auto_1fr] overflow-hidden [contain:paint] border-b border-[var(--c-border)] transition-colors hover:bg-[var(--c-bg-secondary)] has-[a:focus-visible]:bg-[var(--c-bg-secondary)]',
 	},
 })
 export class MovieRowComponent {

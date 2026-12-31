@@ -1,0 +1,80 @@
+<div [class]="selected() ? 'md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-6' : ''">
+	<ul>
+		@for (row of rows(); track row.character.id) {
+			<li class="border-b border-[var(--c-border)]">
+				<button
+					class="theme-focus flex min-h-12 w-full items-center gap-3 px-2 py-2 text-left {{ rowClass(row) }}"
+					[attr.aria-expanded]="row.character.id === selectedId()"
+					(click)="pick(row.character)"
+					type="button"
+				>
+					<span class="relative grid h-12 w-10 shrink-0 place-items-center overflow-hidden rounded-md bg-[var(--c-bg-secondary)] text-[var(--c-text-muted)]" aria-hidden="true">
+						<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+							<circle cx="12" cy="8" r="3" />
+							<path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+						</svg>
+						@if (portrait(row.character); as url) {
+							<img class="absolute inset-0 size-full object-cover" [src]="url" alt="" width="40" height="48" loading="lazy" (error)="markPortraitFailed(url)" />
+						}
+					</span>
+					<span class="min-w-0 flex-1">
+						<span class="block truncate text-sm font-semibold text-[var(--c-text-strong)]">{{ row.character.name }}</span>
+						<span class="block truncate text-xs text-[var(--c-text-muted)]">{{ actorLine(row.character) }}</span>
+						@if (row.relation; as relation) {
+							<span class="mt-0.5 flex items-center gap-1.5 text-xs">
+								<span class="size-2 shrink-0 rounded-full {{ relationColor[relation.kind] }}" aria-hidden="true"></span>
+								<span class="shrink-0 font-semibold text-[var(--c-text-strong)]" [translate]="relationLabel[relation.kind]">{{ relationLabel[relation.kind] }}</span>
+								<span class="truncate text-[var(--c-text-muted)]">{{ relation.text }}</span>
+							</span>
+						}
+					</span>
+				</button>
+				@if (row.character.id === selectedId()) {
+					<div class="px-2 pb-3 pt-1 md:hidden">
+						<ng-container [ngTemplateOutlet]="details" [ngTemplateOutletContext]="{ $implicit: row.character }" />
+					</div>
+				}
+			</li>
+		}
+	</ul>
+
+	@if (selected(); as character) {
+		<aside class="hidden md:sticky md:top-24 md:block md:self-start" aria-live="polite">
+			<ng-container [ngTemplateOutlet]="details" [ngTemplateOutletContext]="{ $implicit: character }" />
+		</aside>
+	}
+</div>
+
+<ng-template #details let-character>
+	<div class="text-sm text-[var(--c-text)]">
+		<h2 class="text-lg font-semibold text-[var(--c-text-strong)]">{{ character.name }}</h2>
+		@if (character.about) {
+			<p class="mt-1">{{ character.about }}</p>
+		}
+
+		<h3 class="mb-1 mt-3 text-xs font-semibold uppercase tracking-wider text-[var(--c-text-muted)]" translate>Played by</h3>
+		<ul class="space-y-0.5">
+			@for (actor of character.actors; track actor.entity + ':' + actor.name) {
+				<li>{{ actor.name }} <span class="text-[var(--c-text-muted)]">· {{ entityOf(actor.entity)?.title }}</span></li>
+			}
+		</ul>
+
+		<h3 class="mb-1 mt-3 text-xs font-semibold uppercase tracking-wider text-[var(--c-text-muted)]" translate>Appears in</h3>
+		<ul class="divide-y divide-[var(--c-border)] rounded-xl border border-[var(--c-border)]">
+			@for (id of character.entities; track id) {
+				@if (entityOf(id); as entity) {
+					<li class="flex items-center justify-between gap-3 px-3 py-1.5">
+						<span class="min-w-0 truncate">
+							@if (entity.tmdb; as t) {
+								<a class="theme-focus rounded font-medium text-[var(--c-text-strong)] hover:underline" [routerLink]="['/', t.type, t.id]">{{ entity.title }}</a>
+							} @else {
+								<span class="font-medium text-[var(--c-text-strong)]">{{ entity.title }}</span>
+							}
+						</span>
+						<span class="shrink-0 text-xs text-[var(--c-text-muted)]"><span [translate]="kindLabel[entity.kind]">{{ kindLabel[entity.kind] }}</span> · {{ entity.releasedLabel }}</span>
+					</li>
+				}
+			}
+		</ul>
+	</div>
+</ng-template>

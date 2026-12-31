@@ -1,4 +1,4 @@
-import { Route, Routes } from '@angular/router';
+import { Route, Routes, UrlSegment } from '@angular/router';
 import { buildRouteMeta } from '@wawjs/ngx-default';
 import { companyProfile } from './feature/company/company.data';
 import { adminGuard } from './feature/admin/admin.guard';
@@ -45,9 +45,13 @@ export const routes: Routes = [
 	pageRoute('shorts', 'Shorts', () =>
 		import('./pages/shorts/shorts.component').then((m) => m.ShortsComponent),
 	),
-	pageRoute('library', 'Library', () =>
-		import('./pages/library/library.component').then((m) => m.LibraryComponent),
-	),
+	// Each Library tab has its own address (`/library/worlds`); `/library` opens the first tab.
+	{ path: 'library', pathMatch: 'full', redirectTo: 'library/for-you' },
+	{
+		path: 'library/:tab',
+		data: { page: 'Library', meta: buildRouteMeta(companyProfile, '/library') },
+		loadComponent: () => import('./pages/library/library.component').then((m) => m.LibraryComponent),
+	},
 	...(['movie', 'tv'] as const).map((type) => ({
 		path: `${type}/:id`,
 		data: {
@@ -65,6 +69,19 @@ export const routes: Routes = [
 		},
 		loadComponent: () =>
 			import('./pages/person/person.component').then((m) => m.PersonComponent),
+	},
+	{
+		path: 'world/:slug',
+		// An unknown slug does not match, so it ends on the not-found page. Loaded lazily to stay out of the first download.
+		canMatch: [
+			async (_route: Route, segments: UrlSegment[]) =>
+				!!(await import('./feature/worlds/worlds.data')).worldBySlug(segments[1]?.path ?? null),
+		],
+		data: {
+			page: 'World',
+			meta: { ...buildRouteMeta(companyProfile, '/world'), robots: 'noindex, follow' },
+		},
+		loadComponent: () => import('./pages/world/world.component').then((m) => m.WorldComponent),
 	},
 	pageRoute('profile', 'Profile', () =>
 		import('./pages/profile/profile.component').then((m) => m.ProfileComponent),

@@ -1,0 +1,62 @@
+@for (group of groups(); track group.name) {
+	@if (group.name) {
+		<h2 class="sticky top-0 z-10 -mx-4 mb-1 mt-3 bg-[var(--c-chrome)] px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--c-text-muted)] backdrop-blur first:mt-0" [translate]="group.name">{{ group.name }}</h2>
+	}
+	<ol>
+		@for (entity of group.items; track entity.id) {
+			<li class="grid grid-cols-[4.4rem_minmax(0,1fr)] items-center gap-x-3 border-b border-[var(--c-border)] py-2">
+				<span class="text-right text-sm font-semibold tabular-nums text-[var(--c-text-strong)]">
+					@if (mode() === 'release') {
+						{{ entity.releasedLabel }}
+					} @else {
+						{{ storyPlace(entity) }}
+					}
+				</span>
+				<div class="min-w-0">
+					<p class="flex items-center gap-2 text-sm font-medium leading-5 text-[var(--c-text-strong)]">
+						<span class="size-2 shrink-0 rounded-full {{ kindColor[entity.kind] }}" aria-hidden="true"></span>
+						@if (entity.tmdb; as t) {
+							<a class="theme-focus min-w-0 truncate rounded underline-offset-2 hover:underline max-sm:min-w-11 max-sm:leading-[2.75rem]" [routerLink]="['/', t.type, t.id]">{{ entity.title }}</a>
+						} @else {
+							<span class="min-w-0 truncate">{{ entity.title }}</span>
+						}
+					</p>
+					<p class="mt-0.5 truncate text-xs leading-4 text-[var(--c-text-muted)]">
+						<span [translate]="kindLabel[entity.kind]">{{ kindLabel[entity.kind] }}</span>
+						@if (mode() === 'release') {
+							@if (!entity.releaseOnly) {
+								· <span [translate]="eraName(entity)">{{ eraName(entity) }}</span>, {{ entity.storyLabel }}
+							}
+						} @else {
+							· {{ entity.storyLabel }} · {{ entity.releasedLabel }}
+						}
+					</p>
+					@if (mode() === 'story') {
+						<div class="mt-2 flex gap-3">
+							@if (poster(entity); as src) {
+								<img class="h-24 w-16 shrink-0 rounded-md object-cover" [src]="src" alt="" loading="lazy" width="64" height="96" />
+							}
+							<div class="min-w-0 flex-1 text-sm text-[var(--c-text)]">
+								@if (about(entity); as text) {
+									<p class="line-clamp-4 sm:line-clamp-3">{{ text }}</p>
+								}
+								@if (characters(entity).length) {
+									<p class="mt-1.5 text-xs text-[var(--c-text-muted)]">
+										<strong class="font-semibold text-[var(--c-text-strong)]" translate>Characters</strong>:
+										{{ characterNames(entity) }}
+									</p>
+								}
+								@if (events(entity).length) {
+									<p class="mt-1 text-xs text-[var(--c-text-muted)]">
+										<strong class="font-semibold text-[var(--c-text-strong)]" translate>Events</strong>:
+										{{ eventNames(entity) }}
+									</p>
+								}
+							</div>
+						</div>
+					}
+				</div>
+			</li>
+		}
+	</ol>
+}

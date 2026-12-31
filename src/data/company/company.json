@@ -33,8 +33,14 @@
 		"/library": {
 			"title": "Movie Library",
 			"description": "Your Movieton library: suggestions for what to watch next, your watch list, a calendar of the shows you follow, and the catalog to browse by genre.",
-			"image": "/seo/for-you.jpg",
-			"imageAlt": "Three illuminated cinema cards feature different fictional landscapes."
+			"image": "/seo/library.jpg",
+			"imageAlt": "Three lilac film cases stand on a shelf beside a bookmark and a clapperboard."
+		},
+		"/world": {
+			"title": "World Guide",
+			"description": "A guide to a big fictional world: what it is made of and where to begin.",
+			"image": "/seo/world.jpg",
+			"imageAlt": "An open atlas with glowing paths sits in front of film frames showing fantasy ruins and a city beneath a ringed planet."
 		},
 		"/person": {
 			"title": "Actor Profile",

@@ -1,0 +1,31 @@
+<ol>
+	@for (event of guide().events; track event.id) {
+		<li class="border-b border-[var(--c-border)] py-3">
+			<p class="text-xs font-semibold uppercase tracking-wider text-[var(--c-text-muted)]">{{ event.when }}</p>
+			<h2 class="mt-0.5 text-base font-semibold leading-6 text-[var(--c-text-strong)]">{{ event.name }}</h2>
+			<p class="mt-1 text-sm text-[var(--c-text)]">{{ event.what }}</p>
+			<p class="mt-1 text-sm text-[var(--c-text)]"><strong class="text-[var(--c-text-strong)]" translate>Impact</strong>: {{ event.impact }}</p>
+			@if (posters(event); as items) {
+				@if (items.length) {
+					<ul class="mt-2 flex gap-2 overflow-x-auto overscroll-x-contain pb-1">
+						@for (item of items; track item.id) {
+							<li class="shrink-0">
+								<a class="theme-focus block rounded-md" [routerLink]="item.link" [attr.aria-label]="item.title">
+									<img class="h-28 w-[4.67rem] rounded-md object-cover" [src]="item.src" [alt]="item.title" loading="lazy" width="75" height="112" />
+								</a>
+							</li>
+						}
+					</ul>
+				}
+			}
+			<ul class="mt-2 flex flex-wrap gap-1">
+				@for (id of event.characters; track id) {
+					<li class="rounded-full border border-[var(--c-border)] bg-[var(--c-bg-tertiary)] px-2 py-0.5 text-xs text-[var(--c-text-strong)]">{{ character(id) }}</li>
+				}
+				@for (id of event.entities; track id) {
+					<li class="rounded-full border border-dashed border-[var(--c-border)] px-2 py-0.5 text-xs text-[var(--c-text-muted)]">{{ entity(id) }}</li>
+				}
+			</ul>
+		</li>
+	}
+</ol>
