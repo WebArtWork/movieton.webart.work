@@ -699,7 +699,7 @@ const releaseCatalog: Readonly<Partial<Record<string, {
 }>>> = releases;
 
 /** Words of a role label that are a rank or a title, not part of the character's name. */
-const ROLE_TITLES = new Set(['the', 'of', 'dr', 'captain', 'lt', 'lieutenant', 'commander', 'queen', 'king', 'princess', 'prince', 'lady', 'ser', 'sir']);
+const ROLE_TITLES = new Set(['the', 'of', 'dr', 'doctor', 'col', 'colonel', 'captain', 'lt', 'lieutenant', 'commander', 'queen', 'king', 'princess', 'prince', 'lady', 'ser', 'sir']);
 
 /** Names that stand for one character although they share no word: hero names, disguises and the like. */
 const ROLE_ALIASES: readonly (readonly string[])[] = [
@@ -724,7 +724,7 @@ const ROLE_ALIASES: readonly (readonly string[])[] = [
 	['danny rand', 'iron fist'],
 	['logan', 'wolverine'],
 	['erik lehnsherr', 'magneto'],
-	['charles xavier', 'professor x'],
+	['charles xavier', 'professor x', 'xavier', 'charles'],
 	['harry osborn', 'new goblin'],
 	['wade wilson', 'deadpool'],
 	['bruce wayne', 'batman'],
@@ -740,6 +740,7 @@ const ROLE_ALIASES: readonly (readonly string[])[] = [
 	['jaskier', 'young jaskier', 'sandpiper'],
 	['neo', 'thomas anderson'],
 	['trinity', 'tiffany'],
+	['leon s. kennedy', 'leon scott kennedy'],
 	['t-800', 'terminator', 'guardian', 'carl'],
 ];
 
@@ -753,7 +754,8 @@ function roleNames(role: string): string[][] {
 		.map((name) =>
 			name
 				.split(/\s+/)
-				.map((word) => word.replace(/^['"]+|['"]+$/g, ''))
+				// quotes around a nickname and the periods of an abbreviation are not part of the name
+				.map((word) => word.replace(/^['"]+|['"]+$|\./g, ''))
 				.filter((word) => word && !ROLE_TITLES.has(word)),
 		)
 		.filter((words) => words.length > 0);

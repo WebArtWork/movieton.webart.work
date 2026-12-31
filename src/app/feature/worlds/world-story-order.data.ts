@@ -410,7 +410,9 @@ export const SCREEN_STORY_ORDER: Readonly<Partial<Record<string, readonly StoryG
 		{
 			name: "Netflix continuity",
 			titles: [
+				["tv:106541", "Before the Conjunction"],
 				["movie:666243", "Vesemir before Geralt’s story"],
+				["tv:71912", "Geralt and Ciri converge"],
 				["movie:1203329", "During the first season of The Witcher"],
 			],
 		},
