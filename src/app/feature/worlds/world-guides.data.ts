@@ -701,8 +701,47 @@ const releaseCatalog: Readonly<Partial<Record<string, {
 /** Words of a role label that are a rank or a title, not part of the character's name. */
 const ROLE_TITLES = new Set(['the', 'of', 'dr', 'captain', 'lt', 'lieutenant', 'commander', 'queen', 'king', 'princess', 'prince', 'lady', 'ser', 'sir']);
 
-/** Role labels TMDB uses that share no word with the curated name of the same character. */
-const ROLE_ALIASES: Readonly<Record<string, readonly string[]>> = { 'the t-800': ['terminator'] };
+/** Names that stand for one character although they share no word: hero names, disguises and the like. */
+const ROLE_ALIASES: readonly (readonly string[])[] = [
+	['tony stark', 'iron man'],
+	['steve rogers', 'captain america'],
+	['sam wilson', 'falcon', 'captain america'],
+	['bucky barnes', 'winter soldier'],
+	['natasha romanoff', 'natalie rushman', 'black widow'],
+	['peter quill', 'star-lord'],
+	['jane foster', 'mighty thor'],
+	['carol danvers', 'vers', 'captain marvel'],
+	['hope van dyne', 'wasp'],
+	['reed richards', 'mr. fantastic', 'mister fantastic'],
+	['shaun', 'shang-chi'],
+	['alexei', 'red guardian'],
+	['talos', 'keller'],
+	['monica rambeau', 'geraldine'],
+	['kamala khan', 'ms. marvel'],
+	['maya lopez', 'echo'],
+	['frank castle', 'punisher'],
+	['wilson fisk', 'kingpin'],
+	['danny rand', 'iron fist'],
+	['logan', 'wolverine'],
+	['erik lehnsherr', 'magneto'],
+	['charles xavier', 'professor x'],
+	['harry osborn', 'new goblin'],
+	['wade wilson', 'deadpool'],
+	['bruce wayne', 'batman'],
+	['clark kent', 'kal-el', 'superman'],
+	['diana prince', 'wonder woman'],
+	['arthur curry', 'arthur', 'aquaman'],
+	['orm marius', 'orm', 'ocean master'],
+	['christopher smith', 'christopher chris smith', 'peacemaker'],
+	['oz', 'penguin'],
+	['anakin skywalker', 'darth vader'],
+	['kylo ren', 'ben solo'],
+	['duncan idaho', 'hayt'],
+	['jaskier', 'young jaskier', 'sandpiper'],
+	['neo', 'thomas anderson'],
+	['trinity', 'tiffany'],
+	['t-800', 'terminator', 'guardian', 'carl'],
+];
 
 /** The names inside a role label: `Tony Stark / Iron Man (voice)` holds two. */
 function roleNames(role: string): string[][] {
@@ -711,27 +750,45 @@ function roleNames(role: string): string[][] {
 		.replace(/’/g, "'")
 		.replace(/\(.*?\)/g, '')
 		.split('/')
-		.map((name) => name.split(/\s+/).filter((word) => word && !ROLE_TITLES.has(word)))
+		.map((name) =>
+			name
+				.split(/\s+/)
+				.map((word) => word.replace(/^['"]+|['"]+$/g, ''))
+				.filter((word) => word && !ROLE_TITLES.has(word)),
+		)
 		.filter((words) => words.length > 0);
 }
 
-/**
- * Whether a credited role is a curated character under another label (`Frodo`, `Sam`, `Captain
- * Jean-Luc Picard`). Ask only about the same performer: a shared word alone proves nothing.
- */
-function isSameRole(curated: string, credited: string): boolean {
-	const names = [curated, ...(ROLE_ALIASES[curated.toLowerCase()] ?? [])].flatMap(roleNames);
-	const within = (part: string[], whole: string[]) => part.every((word) => whole.includes(word));
+/** The aliases in the same form as the names they are compared with (ranks and titles dropped). */
+const ALIAS_GROUPS = ROLE_ALIASES.map((group) => group.flatMap((name) => roleNames(name).map((words) => words.join(' '))));
 
-	return roleNames(credited).some((role) =>
-		names.some(
-			(name) =>
-				within(role, name) ||
-				within(name, role) ||
-				// a short form of the first name: Sam for Samwise
-				(role.length === 1 && role[0].length >= 3 && name[0].startsWith(role[0])),
-		),
+function isSameName(a: string[], b: string[]): boolean {
+	const within = (part: string[], whole: string[]) => part.every((word) => whole.includes(word));
+	// a short form of the first name: Sam for Samwise
+	const short = (part: string[], whole: string[]) =>
+		part.length === 1 && part[0].length >= 3 && whole[0].startsWith(part[0]);
+
+	return (
+		within(a, b) ||
+		within(b, a) ||
+		short(a, b) ||
+		short(b, a) ||
+		ALIAS_GROUPS.some((group) => group.includes(a.join(' ')) && group.includes(b.join(' ')))
 	);
+}
+
+/**
+ * Whether two role labels name one character (`Frodo`, `Sam`, `Captain Jean-Luc Picard`). Every name in
+ * each label must have a counterpart in the other, so a double role (`David / Walter`) is not folded into
+ * one of its halves. Ask only about the same performer: a shared word alone proves nothing.
+ */
+function isSameRole(known: string, credited: string): boolean {
+	const a = roleNames(known);
+	const b = roleNames(credited);
+	const covered = (names: string[][], others: string[][]) =>
+		names.every((name) => others.some((other) => isSameName(name, other)));
+
+	return covered(a, b) && covered(b, a);
 }
 
 function addScreenCredits(
