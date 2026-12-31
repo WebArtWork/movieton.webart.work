@@ -192,7 +192,7 @@ export const SCREEN_STORY_ORDER: Readonly<Partial<Record<string, readonly StoryG
 		{
 			name: "New DC Universe",
 			titles: [
-				["tv:225171", "Task Force M’s first mission"],
+				["tv:219543", "Task Force M’s first mission"],
 				["movie:1061474", "The crisis in Metropolis"],
 			],
 		},

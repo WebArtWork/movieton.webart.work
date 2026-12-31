@@ -48,7 +48,7 @@ export const WORLD_GUIDES: Readonly<Partial<Record<string, WorldGuide>>> = {
 		],
 		entities: [
 			{ id: "superman", kind: "movie", title: "Superman", released: "2025", releasedLabel: "2025", era: "new-dc-universe", storyLabel: "Metropolis crisis", storyOrder: 2, about: "Clark faces a public crisis and a campaign led by Lex Luthor.", tmdb: {"type":"movie","id":1061474} },
-			{ id: "creature-commandos", kind: "series", title: "Creature Commandos", released: "2024", releasedLabel: "2024", era: "new-dc-universe", storyLabel: "Task Force M’s first mission", storyOrder: 1, about: "Amanda Waller dispatches a team of imprisoned monsters.", tmdb: { type: "tv", id: 225171 } },
+			{ id: "creature-commandos", kind: "series", title: "Creature Commandos", released: "2024", releasedLabel: "2024", era: "new-dc-universe", storyLabel: "Task Force M’s first mission", storyOrder: 1, about: "Amanda Waller dispatches a team of imprisoned monsters.", tmdb: { type: "tv", id: 219543 } },
 			{ id: "the-dark-knight", kind: "movie", title: "The Dark Knight", released: "2008", releasedLabel: "2008", era: "nolan-film-continuity", storyLabel: "The Joker’s campaign", storyOrder: 1, about: "Batman faces the Joker in Gotham City.", tmdb: {"type":"movie","id":155} },
 			{ id: "comic-action-comics-1", kind: "comic", title: "Action Comics #1", released: "1938", releasedLabel: "1938", era: "dc-comics-reading-entry-points", storyLabel: "Superman’s debut", storyOrder: 1 },
 			{ id: "comic-detective-comics-27", kind: "comic", title: "Detective Comics #27", released: "1939", releasedLabel: "1939", era: "dc-comics-reading-entry-points", storyLabel: "Batman’s debut", storyOrder: 2 },

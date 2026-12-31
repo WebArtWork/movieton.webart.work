@@ -3627,24 +3627,29 @@
 		],
 		"series": [
 			{
-				"id": 225171,
-				"title": "Pluribus",
-				"released": "2025-11-06",
+				"id": 219543,
+				"title": "Creature Commandos",
+				"released": "2024-12-05",
 				"cast": [
 					{
-						"name": "Rhea Seehorn",
-						"character": "Carol Sturka",
-						"profilePath": "/zQ0vDZ2MzwKvnfJRxOwx5xm7kJw.jpg"
+						"name": "Indira Varma",
+						"character": "The Bride (voice)",
+						"profilePath": "/yaFCI907dcK2XkzO0HQgtK25kp2.jpg"
 					},
 					{
-						"name": "Karolina Wydra",
-						"character": "Zosia",
-						"profilePath": "/iiouBB59K0vjLyBv2yEVZzGmTCm.jpg"
+						"name": "Sean Gunn",
+						"character": "GI Robot / Weasel (voice)",
+						"profilePath": "/tiolBlPytndQVGHO9vLnBKWWenq.jpg"
 					},
 					{
-						"name": "Carlos-Manuel Vesga",
-						"character": "Manousos Oviedo",
-						"profilePath": "/ncLeNIfbbSiJbUa8AlQqv6CMe3U.jpg"
+						"name": "Alan Tudyk",
+						"character": "Dr. Phosphorus (voice)",
+						"profilePath": "/jUuUbPuMGonFT5E2pcs4alfqaCN.jpg"
+					},
+					{
+						"name": "Zoë Chao",
+						"character": "Nina Mazursky (voice)",
+						"profilePath": "/lHz6ST2vJZcMy3fPlcnl8EqAjO6.jpg"
 					}
 				]
 			},
